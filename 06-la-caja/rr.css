@@ -110,6 +110,8 @@ noscript p { padding: var(--s-6); font-size: var(--t-3); }
 .btn--sm { min-height: 44px; padding: 0 var(--s-4); font-size: var(--t-1); }
 .btn--quiet { border-color: transparent; background: transparent; padding: 0 var(--s-2); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .btn--quiet:hover { background: transparent; color: var(--repollo-deep); }
+/* sobre un campo de comida el enlace no cambia a otro color al pasar: sigue en tinta y engruesa el subrayado (el tono hondo de un campo no llega a 4.5:1 sobre los otros dos) */
+.scene a:not(.btn):hover, .scene .btn--quiet:hover, .rec-top a:not(.btn):hover, .rec-top .btn--quiet:hover, .donecard a:not(.btn):hover, .donecard .btn--quiet:hover { color: var(--ink); text-decoration-thickness: 3px; }
 .btn[aria-pressed="true"] { background: var(--loza); }
 .btn .ico { width: 20px; height: 20px; }
 .btn:disabled { background: var(--tomatillo-50); border-color: var(--line); color: var(--ink-2); cursor: not-allowed; }
@@ -655,3 +657,26 @@ main { display: block; }
 
 /* objetivos de 44 px para enlaces sueltos */
 .logo, .secprog a, .check li.miss a, .armar-days a, .mate h3 a, .mine-recs a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ---------- píldora de paleta (S29, chrome de prototipo): misma UX que ../shared/paletas.js, con los tokens de la caja; las paletas están en tokens.css ---------- */
+#naella-paleta-control { position: fixed; left: var(--s-3); bottom: var(--s-3); z-index: 60; font: 700 var(--t-1)/1.2 var(--font-body); color: var(--ink); }
+#naella-paleta-control > summary {
+  list-style: none; display: inline-flex; align-items: center; justify-content: center; min-width: 78px; min-height: 44px; padding: 0 var(--s-4); cursor: pointer;
+  background: var(--loza); border: 2px solid var(--ink); border-radius: var(--r-full); box-shadow: 0 10px 18px -10px var(--shadow-plate);
+}
+#naella-paleta-control > summary::-webkit-details-marker { display: none; }
+#naella-paleta-control > summary:hover, #naella-paleta-control[open] > summary { background: var(--tomatillo-50); }
+#naella-paleta-control > summary:focus-visible, #naella-paleta-control select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+#naella-paleta-control .np-pop {
+  position: absolute; left: 0; bottom: 52px; display: flex; align-items: center; gap: var(--s-2); white-space: nowrap;
+  padding: var(--s-2) var(--s-3); background: var(--loza); border: 2px solid var(--ink); border-radius: var(--r-ctl); box-shadow: 0 18px 32px -14px var(--shadow-plate);
+}
+#naella-paleta-control label { font: inherit; color: inherit; margin: 0; }
+#naella-paleta-control select {
+  font: 700 var(--t-1)/1.2 var(--font-body); color: var(--ink); background: var(--loza);
+  border: 2px solid var(--line-strong); border-radius: var(--r-ctl); padding: 0 var(--s-2); min-height: 44px; margin: 0; cursor: pointer;
+}
+#naella-paleta-control.np-inbar { position: relative; left: auto; bottom: auto; z-index: 20; }
+#naella-paleta-control.np-inbar > summary { box-shadow: none; }
+#naella-paleta-control.np-inbar .np-pop { top: 52px; bottom: auto; }
+@media print { #naella-paleta-control { display: none; } }

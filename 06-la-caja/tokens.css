@@ -1,0 +1,107 @@
+/* Naella · 6 · La caja · paletas adaptadas (S29). Solo bloques de tokens de color; los tokens base (:root) siguen en rr.css.
+   Se carga después de rr.css. La píldora que elige la paleta está al final de rr.css.
+   paletas.js pone <html data-paleta> antes del primer pintado; "caja" no tiene bloque y lee los tokens de :root en rr.css
+   (ahuyama, tomatillo, repollo, tinta cilantro). Cada bloque redefine SOLO los tokens de color de rol; tipo, espacio,
+   radios, la loza blanca y el diseño no cambian. html[...] gana sobre :root, así que el orden no importa.
+   Los significados se conservan en las seis paletas:
+   - --ahuyama = campo de proteínas, --tomatillo = campo de bases y también "llena"/hecho, --repollo = campo de vegetales,
+     cada uno con su tinte -50 (recipientes vacíos, salsas, postre) y su tono -deep (bordes punteados, texto y barras sobre blanco);
+   - --ink = texto, botones y tapa de la caja; los tres campos sirven también de palabra de estado sobre la tapa;
+   - --ink-2 solo sobre blanco o tintes, nunca sobre un campo entero.
+   Contraste WCAG medido par por par (texto >= 4.5, bordes y barras >= 3): tablas en README.md. */
+
+/* Marca 2025 (shared/brand.css): terracota #E39A82 (proteínas), maíz #E9D68E (bases y "llena"), menta #B5D9BF (vegetales); tinta salvia #2F3832 de la marca; hondos: terracota de texto #93412F, oliva #665400, menta honda #2E6A4E.
+   Texto AA medido: mínimo 4.98:1 (tabla completa en README). */
+html[data-paleta="marca"] {
+  --ahuyama: #E39A82;
+  --tomatillo: #E9D68E;
+  --repollo: #B5D9BF;
+  --ahuyama-50: #F7DED5;
+  --tomatillo-50: #F7F0D6;
+  --repollo-50: #E4F1E7;
+  --ahuyama-deep: #93412F;
+  --tomatillo-deep: #665400;
+  --repollo-deep: #2E6A4E;
+  --ink: #2F3832;
+  --ink-2: #4A564E;
+  --line: #DCD8CC;
+  --line-strong: #7F8A82;
+  --shadow-plate: rgb(47 56 50 / 0.38);
+  --shadow-pop: rgb(47 56 50 / 0.22);
+}
+/* Plaza verde (shared/paletas/plaza.css): mango #FFC857 (proteínas), hierba #8FD3A0, el verde de "hecho" (bases y "llena"), agua #9CCDE6 del teal guía (vegetales); tinta teal profundo #0A4246; hondos: mango de texto #7A4F00, hierba #1A6B36, agua #1D5878.
+   Texto AA medido: mínimo 6.38:1 (tabla completa en README). */
+html[data-paleta="plaza"] {
+  --ahuyama: #FFC857;
+  --tomatillo: #8FD3A0;
+  --repollo: #9CCDE6;
+  --ahuyama-50: #FFEDC4;
+  --tomatillo-50: #E0F3E2;
+  --repollo-50: #DDEEFA;
+  --ahuyama-deep: #7A4F00;
+  --tomatillo-deep: #1A6B36;
+  --repollo-deep: #1D5878;
+  --ink: #0A4246;
+  --ink-2: #2F5A5C;
+  --line: #CFE3D6;
+  --line-strong: #6F8F86;
+  --shadow-plate: rgb(10 66 70 / 0.38);
+  --shadow-pop: rgb(10 66 70 / 0.22);
+}
+/* Guayaba (shared/paletas/guayaba.css): guayaba #FF9DB1 (proteínas), plátano maduro #F8C760 (bases y "llena"), cáscara de guayaba #9FD6A8 (vegetales); tinta ciruela #3D2741; hondos: guayaba de texto #A81F45, #7A4E00, #256B45.
+   Texto AA medido: mínimo 5.33:1 (tabla completa en README). */
+html[data-paleta="guayaba"] {
+  --ahuyama: #FF9DB1;
+  --tomatillo: #F8C760;
+  --repollo: #9FD6A8;
+  --ahuyama-50: #FFE3E9;
+  --tomatillo-50: #FDEDC8;
+  --repollo-50: #E3F4E7;
+  --ahuyama-deep: #A81F45;
+  --tomatillo-deep: #7A4E00;
+  --repollo-deep: #256B45;
+  --ink: #3D2741;
+  --ink-2: #5E4462;
+  --line: #EBDCE0;
+  --line-strong: #8F7A91;
+  --shadow-plate: rgb(61 39 65 / 0.38);
+  --shadow-pop: rgb(61 39 65 / 0.22);
+}
+/* Tinta y fuego (shared/paletas/tinta.css): fuego #FFA25C (proteínas), verde de "hecho" #9DD8AD (bases y "llena"), zinc #C5CFE0 de la tinta (vegetales); tinta #18181B; hondos: bermellón de texto #B93A06, #14733A, #43546E.
+   Texto AA medido: mínimo 5.72:1 (tabla completa en README). */
+html[data-paleta="tinta"] {
+  --ahuyama: #FFA25C;
+  --tomatillo: #9DD8AD;
+  --repollo: #C5CFE0;
+  --ahuyama-50: #FFE6D9;
+  --tomatillo-50: #E3F4E7;
+  --repollo-50: #E9EDF5;
+  --ahuyama-deep: #B93A06;
+  --tomatillo-deep: #14733A;
+  --repollo-deep: #43546E;
+  --ink: #18181B;
+  --ink-2: #52525B;
+  --line: #DCDCDF;
+  --line-strong: #86868D;
+  --shadow-plate: rgb(24 24 27 / 0.38);
+  --shadow-pop: rgb(24 24 27 / 0.22);
+}
+/* Cilantro (shared/paletas/cilantro.css): ají #F2958A (proteínas), lima #A6E57A (bases y "llena"), cebolla morada #CDBFEA, la del ají con cilantro (vegetales); tinta bosque #163300; hondos: ají de texto #B3261E, #2F6A0E, #5C3E8F.
+   Texto AA medido: mínimo 6.26:1 (tabla completa en README). */
+html[data-paleta="cilantro"] {
+  --ahuyama: #F2958A;
+  --tomatillo: #A6E57A;
+  --repollo: #CDBFEA;
+  --ahuyama-50: #FDE4DA;
+  --tomatillo-50: #EEFBE4;
+  --repollo-50: #EFEAF9;
+  --ahuyama-deep: #B3261E;
+  --tomatillo-deep: #2F6A0E;
+  --repollo-deep: #5C3E8F;
+  --ink: #163300;
+  --ink-2: #3E5A2A;
+  --line: #D9E0CF;
+  --line-strong: #7C8B70;
+  --shadow-plate: rgb(22 51 0 / 0.38);
+  --shadow-pop: rgb(22 51 0 / 0.22);
+}

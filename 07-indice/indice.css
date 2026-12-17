@@ -10,7 +10,7 @@
 /* Naella · El índice
    Sistema propio. Un fondo frío (la nevera), una tinta (el peltre de la olla) y dos colores que son datos:
    ají = fuego y trabajo, hielo = frío y cuánto aguanta. Ningún otro color decora.
-   Todo color y toda familia salen de estos tokens. */
+   Todo color y toda familia salen de estos tokens. Las paletas de prueba (tokens.css) cambian los valores, no los papeles. */
 
 :root {
   --nevera: #E8F0F1;      /* fondo */
@@ -48,6 +48,7 @@
   --r-2: 8px;   /* controles, filas, tarjetas */
   --r-3: 14px;  /* paneles grandes */
   --rail: 336px;
+  --pal-foot: 69px; /* franja de la píldora de paleta al pie de la columna */
   --dur: 160ms;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -442,12 +443,25 @@ button.day[aria-selected="true"] { background: var(--peltre); color: var(--on-pe
 .toast button:hover { background: var(--hielo-wash); }
 .toast :focus-visible { outline-color: var(--hielo); }
 
+/* ---------- selector de paleta (chrome de prototipo, S29) ----------
+   Una franja fija al pie de la columna; la columna termina encima (html[data-paleta-control]), así que no tapa nada. */
+html[data-paleta-control] .rail { bottom: var(--pal-foot); }
+#naella-paleta-pie { position: fixed; z-index: 21; left: max(0px, calc((100vw - 1680px) / 2)); bottom: 0; width: var(--rail); height: var(--pal-foot); display: flex; align-items: center; padding: 0 var(--s-5); background: var(--loza); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
+#naella-paleta-control { position: relative; font-family: var(--font-body); font-size: var(--t-1); font-weight: 700; line-height: 1.2; color: var(--peltre); }
+#naella-paleta-control > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; min-width: 78px; min-height: 44px; padding: 0 var(--s-4); border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--loza); cursor: pointer; transition: border-color var(--dur) var(--ease); }
+#naella-paleta-control > summary::-webkit-details-marker { display: none; }
+#naella-paleta-control > summary:hover, #naella-paleta-control[open] > summary { border-color: var(--peltre); }
+#naella-paleta-control .np-pop { position: absolute; left: 0; bottom: 52px; display: flex; align-items: center; gap: var(--s-2); white-space: nowrap; padding: var(--s-2) var(--s-3); background: var(--loza); border-radius: var(--r-2); box-shadow: 0 2px 4px var(--scrim), 0 12px 32px var(--scrim); }
+#naella-paleta-control label { margin: 0; }
+#naella-paleta-control select { min-height: 44px; padding: 0 var(--s-2); border: 1.5px solid var(--line-strong); border-radius: var(--r-2); background: var(--loza); color: var(--peltre); font-size: var(--t-1); cursor: pointer; }
+@media print { #naella-paleta-pie { display: none; } }
+
 /* ---------- movimiento: llegar a tu semana ---------- */
 @keyframes llegar { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 .serve { animation: llegar 260ms var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
 @media (prefers-reduced-motion: reduce) {
   .serve { animation: none; }
-  .btn, .chip, .fchip, .day, .icon-btn, .stepper button, .sel select, .blank select, .tile-ph img, .timeline li button { transition: none; }
+  .btn, .chip, .fchip, .day, .icon-btn, .stepper button, .sel select, .blank select, .tile-ph img, .timeline li button, #naella-paleta-control > summary { transition: none; }
 }
 
 /* ---------- anchos menores (solo para no desbordar; el diseño es para 1440) ---------- */
@@ -477,6 +491,8 @@ button.day[aria-selected="true"] { background: var(--peltre); color: var(--on-pe
   .mk-status { width: 100%; }
   .mk-cols { columns: 1; }
   .toast { left: 50%; }
+  html[data-paleta-control] .rail { bottom: auto; }
+  #naella-paleta-pie { left: var(--s-3); bottom: var(--s-3); width: auto; height: auto; padding: 0; background: transparent; border: 0; }
 }
 @media (max-width: 600px) {
   .grid, .grid--4, .mine-recs, .colls ul, .keep-2, .tools { grid-template-columns: minmax(0, 1fr); }

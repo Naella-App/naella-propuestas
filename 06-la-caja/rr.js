@@ -556,6 +556,7 @@
     if (F.q.trim()) u.set('q', F.q.trim());
     FKEYS.forEach(function (k) { if (F[k]) u.set(k, F[k]); });
     if (STAGE.grid) u.set('todas', '1');
+    if (q('paleta')) u.set('paleta', q('paleta')); /* paletas.js: el enlace compartido conserva su paleta */
     var s = u.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
   }
