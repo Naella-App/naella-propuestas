@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es-CO">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armar · Naella</title>
+<link rel="icon" href="../shared/img/naella-iso.png">
+<link rel="stylesheet" href="../shared/brand.css">
+<script src="../shared/paletas.js" data-default="plaza"></script>
+<link rel="stylesheet" href="ritual.css">
+<style>
+  .tabs{display:flex; gap:4px; border-bottom:1.5px solid var(--sage-ink); margin-bottom:36px}
+  .tabs button{background:none; border:0; padding:12px 22px 14px; font:400 26px/1.1 var(--font-heading); color:var(--sage-ink); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1.5px}
+  .tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--mark)}
+  .tabs button:hover{color:var(--ink)}
+  .plates{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:40px}
+  .plate img, .plate .noimg{width:100%; aspect-ratio:5/4; object-fit:cover; border-radius:var(--radius-photo)}
+  .plate .noimg{background:var(--mint); display:grid; place-items:center; color:var(--sage-ink)}
+  .plate .noimg svg{width:64px; height:64px; stroke-width:1}
+  .plate h2{margin:20px 0 12px}
+  .comp{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
+  .comp li{display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:11px 0; border-bottom:1px solid var(--line)}
+  .comp li:first-child .cn{font-weight:500}
+  .comp .src{font-size:var(--t-small); color:var(--sage-ink); white-space:nowrap}
+  .comp .src.fridge{color:var(--terracotta-ink); font-weight:500}
+  .comp a{color:var(--ink); text-decoration-color:var(--line)}
+  .with{margin-top:44px; padding:22px 24px; border-radius:16px; background:var(--later-bg); max-width:900px}
+  .with h2{font:500 var(--t-h3)/1.3 var(--font-body); margin-bottom:6px}
+  .with a{font-weight:500}
+  .empty-day{padding:22px 24px; border-radius:16px; background:var(--later-bg); max-width:70ch}
+  .hint{margin-top:28px; max-width:70ch; color:var(--sage-ink)}
+</style>
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Armar el plato</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <a class="btn btn-quiet" id="change-day" href="semana.html">Cambiar qué va este día</a>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Días de la semana" id="tabs"></div>
+  <div role="tabpanel" id="panel" tabindex="0"></div>
+  <div class="with" id="with"></div>
+  <p class="hint">Lo marcado “de la nevera” salió de tu preparación del domingo. Lo que dice “al momento” se sirve fresco o se hace en el instante, como los huevos o el aguacate.</p>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="ritual.js"></script>
+<script>
+(function(){
+  const {S, C, R, esc, plural, listJoin, lower, photo, icon, plates, plan, PHOTOS, compOf} = N;
+  N.mount({page:'armar', focus:'armar'});
+  if (N.isEmpty()) { N.showEmpty('armar'); return; }
+  const days = plan().days;
+  let sel = 0;
+  document.getElementById('lede').textContent = `Todo lo que cocinaste el domingo está en la nevera. Sacas, calientas lo que va caliente y sirves una porción por comensal: ${N.approx(10)} por comida, sin decidir nada.`;
+  const sides = plan().extras.filter(s => compOf(s) === 'salsas');
+  document.getElementById('with').innerHTML = sides.length
+    ? `<h2>Para acompañar cualquier plato</h2><p>${listJoin(sides.map((s, k) => `<a href="receta.html?r=${s}">${esc(k ? lower(R[s].title) : R[s].title)}</a>`))}, también de la nevera.</p>`
+    : '';
+  if (!sides.length) document.getElementById('with').hidden = true;
+
+  function render(){
+    document.getElementById('tabs').innerHTML = days.map((d, i) => `<button type="button" role="tab" id="tab-${i}" aria-controls="panel" aria-selected="${i === sel}" tabindex="${i === sel ? 0 : -1}">${d.day}</button>`).join('');
+    const panel = document.getElementById('panel');
+    panel.setAttribute('aria-labelledby', 'tab-' + sel);
+    document.getElementById('change-day').href = 'semana.html#dia-' + N.daySlug(days[sel].i);
+    const ps = plates(days[sel].day);
+    if (!ps.length) { panel.innerHTML = `<p class="empty-day">No elegiste comidas para el ${days[sel].day.toLowerCase()}. <a href="semana.html#dia-${N.daySlug(days[sel].i)}">Elegir qué va</a></p>`; return; }
+    panel.innerHTML = `<div class="plates">${ps.map(m => {
+      const withPhoto = m.items.find(o => o.slug && PHOTOS.has(o.slug));
+      return `<section class="plate" aria-label="${m.label}">
+        ${withPhoto ? photo(withPhoto.slug, '', withPhoto.name) : `<div class="noimg">${icon('armar')}</div>`}
+        <h2>${m.label}</h2>
+        <ul class="comp">${m.items.map(o => `<li><span class="cn">${o.slug ? `<a href="receta.html?r=${o.slug}">${esc(o.name)}</a>` : esc(o.name)}</span><span class="src ${o.fridge ? 'fridge' : ''}">${o.fridge ? 'De la nevera' : 'Al momento'}</span></li>`).join('')}</ul>
+      </section>`;
+    }).join('')}</div>`;
+  }
+  document.getElementById('tabs').addEventListener('click', e => { const b = e.target.closest('[role="tab"]'); if (!b) return; sel = +b.id.split('-')[1]; render(); document.getElementById('tab-' + sel).focus(); });
+  document.getElementById('tabs').addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    sel = e.key === 'Home' ? 0 : e.key === 'End' ? days.length - 1 : (sel + (e.key === 'ArrowRight' ? 1 : -1) + days.length) % days.length;
+    render(); document.getElementById('tab-' + sel).focus();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+/* Paleta "Plaza verde" (de urdu). Redefine solo los custom properties de ../brand.css.
+   Cárgala DESPUÉS de los estilos de la página (shared/paletas.js lo hace solo).
+   Teal profundo como guía (barras, texto de marca), verde hierba = progreso/hecho, mango = acento de lote.
+   Literata (títulos) + Inter (texto).
+   Contraste medido (WCAG 2.x, sRGB). Reglas: --ink y --sage-ink >= 7:1 en --cream y >= 4.5:1 en
+   --white/--mint/--beige; texto claro sobre --sage-ink >= 4.5:1; --terracotta-ink >= 4.5:1 en
+   --cream/--white/--beige. --sage y --terracotta son rellenos (solo informativo).
+   par                              ratio
+   ink on cream                     14.95  ok
+   ink on white / mint / beige      15.86 / 13.56 / 14.47  ok
+   sage-ink on cream                 7.58  ok
+   sage-ink on white / mint / beige  8.04 /  6.88 /  7.34  ok
+   cream / white on sage-ink         7.58 /  8.04  ok
+   white on sage-rendered           11.17  ok
+   terracotta-ink on cream/white/beige 6.72 / 7.13 / 6.51  ok
+   white / ink on sage (relleno)     4.14 /  3.83  info
+   white / ink on terracotta (rell.) 1.54 / 10.31  info: sobre mango usa --ink, nunca blanco
+*/
+@import url('https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --cream:#F3FAF4;          /* fondo de página, verde menta muy claro */
+  --white:#FFFFFF;          /* superficies */
+  --ink:#15261A;            /* texto */
+  --sage:#1F8F46;           /* relleno guía: verde hierba (progreso, hecho) */
+  --sage-rendered:#0A4246;  /* teal más profundo (barras con texto claro) */
+  --sage-ink:#0F595E;       /* teal: texto de marca y barras oscuras con texto claro */
+  --mint:#E2F1E6;           /* superficie suave "hecho" */
+  --beige:#FFF4D6;          /* superficie secundaria (mango claro) */
+  --terracotta:#FFC857;     /* relleno de acento: mango (lote) */
+  --terracotta-ink:#7A4F00; /* texto de acento */
+  --font-heading:'Literata',Georgia,serif;
+  --font-highlight:'Literata',Georgia,serif;
+  --font-body:'Inter',system-ui,sans-serif;
+}

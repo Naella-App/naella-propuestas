@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es-CO">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparar · Naella</title>
+<link rel="icon" href="../shared/img/naella-iso.png">
+<link rel="stylesheet" href="../shared/brand.css">
+<script src="../shared/paletas.js" data-default="plaza"></script>
+<link rel="stylesheet" href="ritual.css">
+<style>
+  .prep{display:grid; grid-template-columns:330px minmax(0,1fr); gap:56px; align-items:start}
+  .tools{position:sticky; top:120px}
+  .tools h2{font-size:28px}
+  .tools > p{font-size:var(--t-small); color:var(--sage-ink); margin:8px 0 14px}
+  .tool-list{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
+  .tool-list label{display:flex; align-items:center; gap:14px; padding:10px 2px; border-bottom:1px solid var(--line); cursor:pointer}
+  .tool-list .u{margin-left:auto; color:var(--sage-ink); font-size:var(--t-small); white-space:nowrap}
+  .tool-list input:checked ~ .tn{text-decoration:line-through; color:var(--sage-ink)}
+
+  #night .night{margin-bottom:24px}
+  .steps{list-style:none; margin:0; padding:0}
+  .task{display:grid; grid-template-columns:64px minmax(0,1fr) 132px; gap:28px; padding:28px 24px; border-bottom:1px solid var(--line); scroll-margin-top:120px}
+  .task.is-current{background:var(--mint); border-radius:18px; border-bottom-color:transparent}
+  .task.is-done .t-body{color:var(--sage-ink)}
+  .task.is-done .t-body h3 a{color:var(--sage-ink)}
+  .task.is-done .t-photo{opacity:.55}
+  .t-num{font:400 52px/.95 var(--font-heading); font-variant-numeric:lining-nums; color:var(--sage-ink)}
+  .task.is-current .t-num{color:var(--ink)}
+  .t-num svg{width:40px; height:40px; fill:none; stroke:var(--sage-ink); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .t-now{display:inline-block; margin-top:12px; padding:2px 10px; border-radius:999px; background:var(--lote-bg); color:var(--lote-ink); font:600 var(--t-small)/1.5 var(--font-body)}
+  .t-body h3{font:500 28px/1.15 var(--font-heading)}
+  .t-body h3 a{color:var(--ink); text-decoration-color:var(--line)}
+  .t-why{margin-top:10px; max-width:64ch}
+  .t-why strong{font-weight:600}
+  .t-items{list-style:none; margin:14px 0 0; padding:0; max-width:620px; border-top:1px solid var(--line)}
+  .t-items li{display:flex; justify-content:space-between; gap:18px; padding:8px 0; border-bottom:1px solid var(--line)}
+  .t-items .a{font-weight:500; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .task.is-current .t-items, .task.is-current .t-items li{border-color:color-mix(in srgb, var(--ink) 14%, var(--mint))}
+  .t-meta{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:14px; font-size:var(--t-small); color:var(--sage-ink)}
+  .t-meta strong{font-weight:600; color:var(--ink)}
+  .t-tip{margin-top:10px; font-size:var(--t-small); color:var(--terracotta-ink); max-width:62ch}
+  .task.is-current .t-tip{color:var(--ink)}
+  .t-side{display:flex; flex-direction:column; gap:14px; align-items:stretch}
+  .t-photo{width:132px; height:164px; object-fit:cover; border-radius:var(--radius-photo)}
+  .t-done{display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:8px 12px; border:1.5px solid var(--sage-ink); border-radius:var(--radius-ctl); cursor:pointer; font-weight:500; color:var(--sage-ink); position:relative}
+  .t-done:has(input:checked){background:var(--sage-ink); color:var(--cream)}
+  .t-done:has(input:focus-visible){outline:3px solid var(--mark); outline-offset:3px}
+  .t-done input{position:absolute; opacity:0; width:1px; height:1px}
+  .end{margin-top:36px; display:flex; align-items:center; gap:24px; padding:26px 28px; border-radius:18px; background:var(--later-bg)}
+  .end.ready{background:var(--now-bg); color:var(--cream)}
+  .end p{flex:1}
+</style>
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Prepara en este orden</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+  </div>
+  <div class="prep">
+    <aside class="tools" aria-labelledby="tools-h">
+      <h2 id="tools-h">Antes de empezar, saca esto</h2>
+      <p>Sale de lo que piden tus recetas de esta semana. Tenerlo a la mano te ahorra vueltas.</p>
+      <ul class="tool-list" id="tools"></ul>
+    </aside>
+    <section aria-label="Preparaciones en orden">
+      <div id="night"></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="end" id="end"></div>
+    </section>
+  </div>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="ritual.js"></script>
+<script>
+(function(){
+  const {S, esc, plural, lower, save, refreshBand, photo, icon, mise, allTools, nights, miseDone} = N;
+  N.mount({page:'preparar', focus:'preparar'});
+  if (N.isEmpty()) { N.showEmpty('preparar'); return; }
+  const LIST = mise();
+
+  document.getElementById('lede').textContent = `${plural(LIST.length, 'preparación', 'preparaciones')} para tus ${plural(S.people, 'comensal', 'comensales')}, en una sola sesión. Lo que más se demora va primero: mientras la olla trabaja, tú avanzas con lo siguiente. Marca cada una cuando quede lista y guárdala en su recipiente.`;
+  const n = nights()[0];
+  document.getElementById('night').innerHTML = n ? `<p class="night">${icon('moon', '')}<span><strong>Si no la dejaste marinando anoche,</strong> marina ${esc(n.what)} (${esc(n.amount)}) antes que todo: mínimo 2 horas, según la receta. <a href="receta.html?r=${n.slug}">Ver la receta</a></span></p>` : '';
+
+  const current = () => LIST.find(m => !S.mise[m.id]);
+  function task(m, k){
+    const cur = current() === m, done = !!S.mise[m.id];
+    const slug = m.recipeSlug;
+    return `<li class="task${cur ? ' is-current' : ''}${done ? ' is-done' : ''}" id="${m.id}">
+      <div class="t-num" aria-hidden="true">${done ? icon('check', '') : k + 1}${cur ? '<span class="t-now">Ahora</span>' : ''}</div>
+      <div class="t-body">
+        <h3><span class="sr-only">Paso ${k + 1}: </span>${slug ? `<a href="receta.html?r=${slug}">${esc(m.title)}</a>` : esc(m.title)}</h3>
+        <p class="t-why"><strong>Por qué ahora:</strong> ${esc(m.why)}</p>
+        <ul class="t-items">${m.items.map(i => `<li><span>${esc(i.text)}</span>${i.amount ? `<span class="a">${esc(i.amount)}</span>` : ''}</li>`).join('')}</ul>
+        <div class="t-meta">${m.tools.length ? `<span><strong>Usas:</strong> ${esc(m.tools.map(t => t.name).join(', '))}</span>` : ''}${m.portions ? `<span>${esc(m.batchNote)}</span>` : ''}</div>
+        ${m.tips ? `<p class="t-tip">${esc(m.tips)}</p>` : ''}
+      </div>
+      <div class="t-side">
+        ${slug ? photo(slug, 't-photo', '') : ''}
+        <label class="t-done"><input type="checkbox" data-mise="${m.id}" ${done ? 'checked' : ''}><span>${done ? 'Lista' : 'Marcar lista'}</span></label>
+      </div>
+    </li>`;
+  }
+  function render(){
+    document.getElementById('steps').innerHTML = LIST.map(task).join('');
+    document.getElementById('tools').innerHTML = allTools(LIST).map(t => `<li><label><input type="checkbox" data-tool="${t.id}" ${S.tools[t.id] ? 'checked' : ''}><span class="tn">${esc(t.name)}</span><span class="u">${plural(t.uses, 'vez', 'veces')}</span></label></li>`).join('');
+    const left = LIST.length - miseDone();
+    const end = document.getElementById('end');
+    end.className = 'end' + (left ? '' : ' ready on-dark');
+    end.innerHTML = left
+      ? `<p>Te faltan ${left} de ${LIST.length}. Cuando termines, todo queda en la nevera y ${N.STAGES[3].when} solo armas.</p><a class="btn btn-quiet" href="armar.html">Ver cómo se arma un plato</a>`
+      : `<p>Todo quedó preparado. ${N.cap(N.STAGES[3].when)} sacas, calientas y sirves.</p><a class="btn btn-light" href="armar.html">Ver los platos de hoy</a>`;
+    refreshBand();
+  }
+  document.addEventListener('change', e => {
+    const m = e.target.dataset.mise, t = e.target.dataset.tool;
+    if (m) {
+      S.mise[m] = e.target.checked;
+      const k = LIST.findIndex(x => x.id === m);
+      N.visit(`preparar.html#${m}`, `Ibas en la preparación ${k + 1}, ${lower(LIST[k].title)}.`);
+      save(); render();
+      const el = document.querySelector(`[data-mise="${m}"]`); if (el) el.focus();
+    }
+    if (t) { S.tools[t] = e.target.checked; save(); }
+  });
+  render();
+  if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

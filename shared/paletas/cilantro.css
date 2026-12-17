@@ -1,0 +1,34 @@
+/* Paleta "Cilantro" (de cilantro). Redefine solo los custom properties de ../brand.css.
+   Cárgala DESPUÉS de los estilos de la página (shared/paletas.js lo hace solo).
+   Verde bosque como guía (barras y texto de marca), lima como relleno guía, ají como acento.
+   Bricolage Grotesque (títulos) + Inter (texto).
+   Contraste medido (WCAG 2.x, sRGB). Reglas: --ink y --sage-ink >= 7:1 en --cream y >= 4.5:1 en
+   --white/--mint/--beige; texto claro sobre --sage-ink >= 4.5:1; --terracotta-ink >= 4.5:1 en
+   --cream/--white/--beige. --sage y --terracotta son rellenos (solo informativo).
+   par                              ratio
+   ink on cream                     18.14  ok
+   ink on white / mint / beige      19.23 / 17.90 / 16.83  ok
+   sage-ink on cream                13.14  ok
+   sage-ink on white / mint / beige 13.93 / 12.97 / 12.19  ok
+   cream / white on sage-ink        13.14 / 13.93  ok
+   white on sage-rendered           10.20  ok
+   terracotta-ink on cream/white/beige 6.17 / 6.54 / 5.72  ok
+   white / ink on sage (relleno)     1.47 / 13.05  info: sobre lima usa --ink o --sage-ink, nunca blanco
+   white / ink on terracotta (rell.) 3.60 /  5.34  info
+*/
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --cream:#F7F9F4;          /* fondo de página, blanco hoja */
+  --white:#FFFFFF;
+  --ink:#0E0F0C;
+  --sage:#9FE870;           /* relleno guía: lima (claro: texto encima en --ink) */
+  --sage-rendered:#244A0A;  /* bosque medio (barras con texto claro) */
+  --sage-ink:#163300;       /* bosque: texto de marca y barras oscuras */
+  --mint:#EEFBE4;           /* superficie suave "hecho" */
+  --beige:#EEF1E8;          /* superficie secundaria */
+  --terracotta:#E8572A;     /* relleno de acento: ají */
+  --terracotta-ink:#B3261E; /* texto de acento */
+  --font-heading:'Bricolage Grotesque',system-ui,sans-serif;
+  --font-highlight:'Bricolage Grotesque',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+}

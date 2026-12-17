@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es-CO">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receta · Naella</title>
+<link rel="icon" href="../shared/img/naella-iso.png">
+<link rel="stylesheet" href="../shared/brand.css">
+<script src="../shared/paletas.js" data-default="plaza"></script>
+<link rel="stylesheet" href="ritual.css">
+<style>
+  .rec{display:grid; grid-template-columns:420px minmax(0,1fr); gap:64px; align-items:start}
+  .hero{position:sticky; top:120px}
+  .hero img{width:100%; height:min(600px, calc(100vh - 150px)); object-fit:cover; border-radius:var(--radius-photo)}
+  .hero .noimg{height:420px; border-radius:var(--radius-photo); background:var(--mint); display:grid; place-items:center; color:var(--sage-ink)}
+  .back{display:inline-flex; align-items:center; gap:6px; font-weight:500; text-decoration:none; margin-bottom:22px}
+  .back svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8}
+  .back:hover{text-decoration:underline}
+  .rec h1{font-size:60px}
+  .desc{font-size:21px; margin-top:12px; max-width:52ch}
+  .ctx{display:flex; align-items:center; gap:18px 24px; flex-wrap:wrap; margin-top:22px; padding:16px 20px; background:var(--mint); border-radius:14px; max-width:780px}
+  .ctx p{flex:1 1 360px}
+  .ctx .lote{margin-right:6px}
+  .cols{display:grid; grid-template-columns:340px minmax(0,1fr); gap:52px; margin-top:44px}
+  .cols h2{margin-bottom:14px}
+  .ing{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
+  .ing li{display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); line-height:1.35}
+  .ing .q{white-space:nowrap; text-align:right; font-weight:500; font-variant-numeric:tabular-nums}
+  .ing .opt{color:var(--sage-ink)}
+  .ing-note{margin-top:12px; font-size:var(--t-small); color:var(--sage-ink)}
+  .stp{list-style:none; margin:0; padding:0}
+  .stp li{border-bottom:1px solid var(--line)}
+  .stp label{display:grid; grid-template-columns:48px minmax(0,1fr) 28px; gap:18px; padding:18px 4px; cursor:pointer; align-items:start}
+  .stp .n{font:400 38px/1 var(--font-heading); color:var(--sage-ink); font-variant-numeric:lining-nums}
+  .stp .tx{font-size:19px; line-height:1.6; max-width:64ch}
+  .stp .nb{display:flex; gap:10px; align-items:center; margin-top:8px; font-size:var(--t-small); font-weight:600}
+  .stp .nb svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8}
+  .stp input{margin-top:6px}
+  .stp li.is-done .tx{color:var(--sage-ink)}
+  .stp li.is-here{background:var(--mint); border-radius:14px; border-bottom-color:transparent}
+  .keep{display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:44px}
+  .keep div{padding:22px 24px; border-radius:16px; background:var(--later-bg)}
+  .keep h3{margin-bottom:6px}
+  .note{margin-top:28px; max-width:66ch}
+  .note strong{font-weight:600}
+  .seq{display:flex; justify-content:space-between; gap:24px; margin-top:52px; padding-top:24px; border-top:1.5px solid var(--sage-ink)}
+  .seq a{display:flex; flex-direction:column; gap:2px; text-decoration:none; color:var(--ink); max-width:46%}
+  .seq a span{font-size:var(--t-small); color:var(--sage-ink)}
+  .seq a strong{font:500 26px/1.2 var(--font-heading)}
+  .seq a:hover strong{text-decoration:underline; text-underline-offset:4px}
+  .seq .nx{text-align:right; margin-left:auto}
+</style>
+</head>
+<body>
+<main id="main" class="page">
+  <div class="rec" id="rec"></div>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="ritual.js"></script>
+<script>
+(function(){
+  const {S, C, R, esc, plural, lower, save, photo, icon, PHOTOS, plan, portions, batchLine, mise, nights, togglePick, refreshBand} = N;
+  const q = new URLSearchParams(location.search);
+  const slug = R[q.get('r')] ? q.get('r') : 'tinga-de-pollo';
+  const from = q.get('desde');
+  N.mount({page:'receta', focus: from === 'explorar' ? undefined : from === 'plan' ? 'planear' : 'preparar'});
+  document.title = `${R[slug].title} · Naella`;
+  const steps = S.steps[slug] || {};
+
+  function render(){
+    const r = C.recipe(slug, plan());
+    const p = portions().find(x => x.slug === slug);
+    const order = mise().filter(m => m.recipeSlug);
+    const pos = order.findIndex(m => m.recipeSlug === slug);
+    const prev = pos > 0 ? order[pos - 1] : null, next = pos >= 0 && pos < order.length - 1 ? order[pos + 1] : null;
+    const night = nights().find(n => n.slug === slug);
+    const here = r.steps.findIndex((s, k) => !steps[k + 1]);
+    const picked = S.picks.includes(slug);
+    const ctx = r.inPlan
+      ? `<p><span class="lote">${batchLine(p)}</span> ${esc(r.batchNote)}</p>`
+      : `<p>${picked ? 'La elegiste, pero no cabe en los días de tu semana.' : 'No está en tu semana.'} Las cantidades son de la receta base: ${plural(r.yield, 'porción', 'porciones')}.</p>`;
+    const back = from === 'explorar' ? `<a class="back" href="explorar.html">${icon('back', '')}Volver a las recetas</a>`
+      : from === 'plan' ? `<a class="back" href="plan.html">${icon('back', '')}Volver a las recetas de tu semana</a>`
+      : `<a class="back" href="preparar.html${pos >= 0 ? '#' + order[pos].id : ''}">${icon('back', '')}Volver al orden de preparación</a>`;
+    document.getElementById('rec').innerHTML = `
+      <div class="hero">${PHOTOS.has(slug) ? photo(slug, '', r.title) : `<div class="noimg">${icon('armar')}</div>`}</div>
+      <article>
+        ${back}
+        <h1>${esc(r.title)}</h1>
+        <p class="desc">${esc(r.description)}</p>
+        <div class="ctx">${ctx}<button type="button" class="pick" data-pick aria-pressed="${picked}">${picked ? icon('check', '') + 'En tu semana' : icon('plus', '') + 'Agregar a tu semana'}</button></div>
+        <div class="cols">
+          <section aria-labelledby="ing-h">
+            <h2 id="ing-h">Ingredientes</h2>
+            <ul class="ing">${r.ingredients.map(i => `<li class="${i.optional ? 'opt' : ''}"><span>${esc(i.name)}${i.note ? ', ' + esc(i.note) : ''}</span><span class="q">${esc(i.amount)}</span></li>`).join('')}</ul>
+            <p class="ing-note">${r.inPlan ? `Para ${plural(r.portions, 'porción', 'porciones')}: ${r.kind === 'comida' ? `${plural(r.meals, 'comida', 'comidas')} de tu semana por ${plural(S.people, 'comensal', 'comensales')}` : `una tanda para la semana de ${plural(S.people, 'comensal', 'comensales')}`}. Son las mismas cantidades de tu lista de mercado.` : 'Cantidades de la receta base.'}</p>
+          </section>
+          <section aria-labelledby="stp-h">
+            <h2 id="stp-h">Paso a paso</h2>
+            <ol class="stp">${r.steps.map((t, k) => `<li class="${steps[k + 1] ? 'is-done' : ''}${here === k ? ' is-here' : ''}"><label><span class="n" aria-hidden="true">${k + 1}</span><span class="tx"><span class="sr-only">Paso ${k + 1}. </span>${esc(t)}${night && night.step === k + 1 ? `<span class="nb">${icon('moon', '')}Hazlo la noche antes de preparar.</span>` : ''}</span><input type="checkbox" data-step="${k + 1}" ${steps[k + 1] ? 'checked' : ''} aria-label="Paso ${k + 1} hecho"></label></li>`).join('')}</ol>
+          </section>
+        </div>
+        ${r.conservation.fridge || r.conservation.freezer ? `<div class="keep"><div><h3>En la nevera</h3><p>${esc(r.conservation.fridge)}</p></div><div><h3>En el congelador</h3><p>${esc(r.conservation.freezer)}</p></div></div>` : ''}
+        ${r.notes ? `<p class="note"><strong>Ten en cuenta:</strong> ${esc(r.notes)}</p>` : ''}
+        ${pos >= 0 ? `<nav class="seq" aria-label="Orden de preparación">
+          ${prev ? `<a href="receta.html?r=${prev.recipeSlug}"><span>Antes en el orden</span><strong>${esc(prev.title)}</strong></a>` : ''}
+          ${next ? `<a class="nx" href="receta.html?r=${next.recipeSlug}"><span>Sigue en el orden</span><strong>${esc(next.title)}</strong></a>` : ''}
+        </nav>` : ''}
+      </article>`;
+  }
+  document.addEventListener('change', e => {
+    const st = e.target.dataset.step; if (!st) return;
+    steps[st] = e.target.checked; S.steps[slug] = steps;
+    const r = R[slug], nx = r.steps.findIndex((s, k) => !steps[k + 1]);
+    N.visit(`receta.html?r=${slug}`, nx >= 0 ? `Ibas en el paso ${nx + 1} de ${lower(r.title)}.` : `Terminaste ${lower(r.title)}.`);
+    save(); render();
+    const el = document.querySelector(`[data-step="${st}"]`); if (el) el.focus();
+  });
+  document.addEventListener('click', e => { if (e.target.closest('[data-pick]')) { togglePick(slug); render(); refreshBand(); document.querySelector('[data-pick]').focus(); } });
+  render();
+})();
+</script>
+</body>
+</html>

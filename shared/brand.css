@@ -1,0 +1,30 @@
+/* Naella brand tokens (Brandbook 2025). Shared by all 4 structural proposals.
+   Palette values are the brandbook labels; rendered swatches in the PDF look slightly darker
+   (sage ~#5E6E63, mint ~#D5E9D6) — confirm with the owner's source files.
+   Commercial brand fonts are replaced by free stand-ins for prototypes:
+   Presti Text (headings, light high-contrast serif) -> Cormorant Garamond
+   Futura (body) -> Jost
+   Noto Serif Sinhala (subtitles/highlights) -> Noto Serif Sinhala (free, same family) */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&family=Noto+Serif+Sinhala:wght@400;500;600&display=swap');
+
+:root{
+  /* brand palette */
+  --sage:#6D7A71;        /* lead brand color (logo, icon) */
+  --sage-rendered:#5E6E63;
+  --terracotta:#BC7F6B;
+  --mint:#DCE9DF;
+  --beige:#E9D8C8;
+  --cream:#F1EDE2;
+  /* derived for accessible text (brand sage fails AA as small text on cream) */
+  --ink:#2F3832;         /* body text, ~11:1 on cream */
+  --sage-ink:#4A564E;    /* sage for text/links, ~6.5:1 on cream */
+  --terracotta-ink:#8A4F3D; /* terracotta for text, ~5.6:1 on cream */
+  --white:#FFFFFF;
+  /* type */
+  --font-heading:'Cormorant Garamond','Iowan Old Style',Georgia,serif;
+  --font-highlight:'Noto Serif Sinhala',Georgia,serif;
+  --font-body:'Jost','Futura','Century Gothic',system-ui,sans-serif;
+  /* beta complaint: "la letra es muy pequeña" -> body never below 17px */
+  --text-body:18px;
+  --text-small:17px; /* S14: text floor 17px everywhere */
+}

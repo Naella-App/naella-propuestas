@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es-CO">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu semana · Naella</title>
+<link rel="icon" href="../shared/img/naella-iso.png">
+<link rel="stylesheet" href="../shared/brand.css">
+<script src="../shared/paletas.js" data-default="plaza"></script>
+<link rel="stylesheet" href="ritual.css">
+<style>
+  .home{padding:6px var(--pad-x) 80px}
+
+  /* Continúa donde quedaste */
+  .resume{display:flex; align-items:center; gap:18px; margin:0 0 16px; min-height:54px}
+  .resume-mark{width:10px; height:10px; border-radius:50%; background:var(--mark); flex:none}
+  .resume p{font-size:20px}
+  .resume strong{font-weight:600}
+  .resume a.btn{min-height:46px; padding:10px 20px; font-size:17px}
+
+  /* the tall ritual band: width is attention, colour is state. Height follows content (critic P1). */
+  /* T17/S17: no floor any more; the open stage sets the height and folded stages read from the top */
+  .ritual-tall{display:flex; gap:6px; border-radius:var(--radius-band); overflow:hidden}
+  .stage{position:relative; flex:1 1 0; min-width:0; display:flex; flex-direction:column; padding:26px 26px 28px; transition:flex-grow 300ms var(--ease)}
+  .stage.is-open{flex-grow:4.3}
+  .stage-h{font:inherit; letter-spacing:0; margin:0}
+  .stage-head{display:flex; align-items:center; gap:12px; background:none; border:0; padding:0; color:inherit; font:inherit; text-align:left; cursor:pointer; width:100%}
+  .stage:not(.is-open) .stage-head::after{content:""; position:absolute; inset:0}
+  .stage.is-open .stage-head{cursor:default}
+  .stage-head .stage-status{margin-left:auto; font-size:var(--t-small); white-space:nowrap}
+  .stage:not(.is-open) .stage-head .stage-status{display:none}
+  .stage.is-done .stage-status, .stage.is-later .stage-status{color:var(--sage-ink)}
+  .stage.is-now .stage-status{color:var(--mint)}
+  .stage:not(.is-open):hover{filter:brightness(.97)}
+  .stage.is-now:not(.is-open):hover{filter:brightness(1.12)}
+
+  /* a folded stage is one plain sentence and when it happens (critic P2) */
+  .folded{margin-top:22px; display:flex; flex-direction:column; gap:12px}
+  .folded .line{font:400 var(--t-line)/1.25 var(--font-heading); text-wrap:balance}
+  .folded .when{display:flex; align-items:center; gap:8px; font-size:var(--t-small); padding-top:12px; border-top:1px solid currentColor}
+  .is-done .folded .when, .is-later .folded .when{color:var(--sage-ink)}
+  .is-now .folded .when{color:var(--mint)}
+  .tick{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .stage.is-open .folded{display:none}
+  .stage:not(.is-open) .body{display:none}
+
+  .body{flex:1; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:36px; margin-top:30px}
+  .body-main{display:flex; flex-direction:column}
+  .headline{font:400 var(--t-display)/1.04 var(--font-heading); letter-spacing:-.015em; text-wrap:balance}
+  .support{font-size:20px; line-height:1.5; margin-top:18px; max-width:36ch}
+  .is-now .support{color:var(--mint)}
+  .actions{margin-top:auto; padding-top:28px; display:flex; flex-direction:column; align-items:flex-start; gap:12px}
+  .actions .alt{font-size:var(--t-small); min-height:46px; padding:10px 18px}
+  .is-now .actions .alt{color:var(--cream); border-color:var(--cream)}
+  .is-now .actions .alt:hover{background:var(--cream); color:var(--ink)}
+
+  .preview{display:flex; flex-direction:column}
+  .preview h3{font-size:var(--t-small); font-weight:500; margin-bottom:8px}
+  .is-now .preview h3{color:var(--mint)}
+  .todo{list-style:none; margin:0; padding:0; border-top:1px solid var(--line-dark)}
+  .todo li{border-bottom:1px solid var(--line-dark)}
+  .todo label{display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:14px; padding:11px 2px; cursor:pointer}
+  .todo .q{color:var(--mint); text-align:right; max-width:13ch; font-variant-numeric:tabular-nums; line-height:1.3}
+  .todo input:checked + span{text-decoration:line-through}
+  .preview .more{margin-top:12px; font-size:var(--t-small)}
+  .is-now .preview .more a{color:var(--cream)}
+  .plain{list-style:none; margin:0; padding:0}
+  .plain li{display:flex; justify-content:space-between; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--line)}
+  .is-now .plain li{border-bottom-color:var(--line-dark)}
+  .plain li > span + span{white-space:nowrap; font-variant-numeric:tabular-nums}
+  .is-done .plain li > span + span:not(.lote), .is-later .plain li > span + span:not(.lote){color:var(--sage-ink)}
+  .plain.batch li{flex-direction:column; align-items:flex-start; gap:6px}
+  .preview .night{margin-top:16px; padding:14px 16px; font-size:var(--t-small)}
+
+  /* S18: the empty week. Planear opens with real recipes she can add right here (show, don't tell). */
+  .starter{list-style:none; margin:0; padding:0; border-top:1px solid var(--line-dark)}
+  .body.is-starter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .starter li{display:grid; grid-template-columns:64px minmax(0,1fr); gap:16px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line-dark)}
+  .starter img{width:64px; height:64px; object-fit:cover; border-radius:var(--radius-photo)}
+  .starter .row-top{display:flex; flex-direction:column; gap:4px}
+  .starter .row-bot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px}
+  .starter .t{display:block; font-weight:500; line-height:1.3}
+  .starter .t a{color:inherit; text-decoration-color:var(--line-dark)}
+  .starter .c{ font-size:var(--t-small); color:var(--mint); line-height:1.35; margin-top:2px}
+  .starter .pick{white-space:nowrap}
+  .is-now .preview .more a{font-weight:500}
+
+  /* what comes out of the ritual */
+  .yield{margin-top:56px; display:grid; grid-template-columns:300px 1fr; gap:48px; align-items:start}
+  .yield p{margin-top:12px; color:var(--ink)}
+  .yield p a{font-weight:500}
+  .yield ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:28px 20px}
+  .yield a.card{text-decoration:none; color:var(--ink); display:block}
+  .yield img{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--radius-photo)}
+  .yield .t{display:block; font-weight:500; margin:10px 0 6px; line-height:1.3}
+  .yield a.card:hover .t{text-decoration:underline; text-underline-offset:4px}
+  .yield.is-empty{grid-template-columns:minmax(0,640px)}
+</style>
+</head>
+<body>
+<main id="main" class="home">
+  <div class="resume" id="resume"></div>
+  <section aria-label="El ritual de tu semana">
+    <div class="ritual-tall" id="band"></div>
+  </section>
+  <section class="yield" aria-labelledby="yield-h">
+    <div>
+      <h2 id="yield-h">Lo que cocinas en lote esta semana</h2>
+      <p id="yield-p">Cada receta se cocina una sola vez y se reparte en la semana. Las porciones ya están calculadas para tus <span data-people></span>.</p>
+      <p><a href="explorar.html">Ver todas las recetas</a></p>
+    </div>
+    <ul id="yield"></ul>
+  </section>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="ritual.js"></script>
+<script>
+(function(){
+  const {S, C, R, STAGES, COLLECTIONS, COMPONENTS, ORDER, isEmpty, togglePick, compOf, esc, lower, plural, icon, save, stateOf, statusText, stageIndex, market, marketItems, mise, miseDone, miseTotal, shopDone, shopTotal, cooked, portions, batchLine, mealsCount, plates, nights, plan, photo} = N;
+  N.mount({page:'inicio', band:false});
+  N.refreshBand();
+
+  let open = stageIndex();
+  const people = () => plural(S.people, 'comensal', 'comensales');
+  const nightNote = (lead) => { const n = nights()[0]; return n ? `<p class="night">${icon('moon', '')}<span><strong>${lead}</strong> deja marinando ${esc(n.what)} (${esc(n.amount)}) la noche antes. <a href="receta.html?r=${n.slug}">Ver cómo</a></span></p>` : ''; };
+
+  /* four recipes that cover a plate (protein, a meatless protein, base, vegetable), all with photos */
+  const STARTERS = ['tinga-de-pollo', 'tortitas-de-lentejas', 'arroz-cilantro-y-limon', 'calabacitas-horneadas'].filter(x => R[x]);
+  const compName = slug => COMPONENTS.find(c => c.key === compOf(slug)).name;
+  function starters(){
+    const ps = Object.fromEntries(portions().map(p => [p.slug, p]));
+    return `<h3>Para empezar, cuatro que se cocinan bien en lote</h3><ul class="starter">${STARTERS.map(x => {
+      const on = S.picks.includes(x), p = ps[x];
+      return `<li>${photo(x, '', '')}<div class="row-top"><span class="t"><a href="receta.html?r=${x}&desde=explorar">${esc(R[x].title)}</a></span><div class="row-bot"><span class="c">${on && p ? batchLine(p) : compName(x)}</span>
+        <button type="button" class="pick" data-pick="${x}" aria-pressed="${on}" aria-label="${on ? 'Quitar de tu semana' : 'Agregar a tu semana'}: ${esc(R[x].title)}">${on ? icon('check', '') + 'En tu semana' : icon('plus', '') + 'Agregar'}</button></div></div></li>`;
+    }).join('')}</ul><p class="more"><a href="plan.html">Ver las ${ORDER.length} recetas, por componente</a></p>`;
+  }
+  const seeList = (t, items) => `<h3>${t}</h3><ul class="plain">${items.map(x => `<li><span>${x}</span></li>`).join('')}</ul>`;
+
+  function body(i){
+    const st = STAGES[i], s = stateOf(i);
+    /* S18: nothing chosen yet. Planear invites; every other stage says what it will do, in one sentence. */
+    if (isEmpty()) {
+      if (st.key === 'planear') return [{h:'Tu semana empieza por las recetas.', p:'Elige las que quieres cocinar el domingo. Con eso Naella reparte las comidas, calcula la lista de mercado y te da el orden para prepararlo todo.', a:'Elegir recetas', light:true, starter:true, b:{text:'Empezar con una colección', href:'plan.html#colecciones'}}, starters()];
+      if (st.key === 'comprar') return [{h:'Tu lista de mercado sale sola de tus recetas.', p:`Cuando elijas recetas, Naella suma sus ingredientes, los ordena por sección y los calcula para tus ${people()}.`, a:'Elegir recetas', href:'plan.html'}, seeList('Así se va a ordenar', ['Proteínas', 'Grasas', 'Vegetales', 'Cereales y almidones', 'Frutas', 'Condimentos y empacados'])];
+      if (st.key === 'preparar') return [{h:'Después cocinas todo en una sola sesión.', p:'Lo que más se demora va primero, y cada paso dice por qué va ahí y qué utensilios sacas.', a:'Elegir recetas', href:'plan.html'}, seeList('Lo que vas a ver', ['Cada preparación en orden, con el porqué de su turno', 'Los utensilios que sacas antes de empezar', 'Qué dejar marinando la noche antes'])];
+      return [{h:'Cada día sacas, calientas y sirves.', p:`${N.approx(10)} por plato, sin decidir nada a la hora de comer: cada comida ya está elegida.`, a:'Elegir recetas', href:'plan.html'}, seeList('Lo que vas a ver', ['Las comidas de cada día', 'Qué sale de la nevera y qué se hace al momento', 'Las salsas que acompañan cualquier plato'])];
+    }
+    if (st.key === 'planear' && !S.confirmed) {
+      return [{h:`Llevas ${plural(S.picks.length, 'receta', 'recetas')}.`, p:'Naella ya las repartió en tus días. Confirma y tu lista de mercado sale sola, o sigue eligiendo.', a:'Confirmar mi semana', confirm:true, light:true, starter:true, b:{text:'Seguir eligiendo recetas', href:'plan.html'}}, starters()];
+    }
+    if (st.key === 'planear') {
+      const coll = COLLECTIONS.find(c => c.id === S.from);
+      const list = `<h3>Esto se cocina en lote</h3><ul class="plain batch">${cooked().slice(0, 4).map(p => `<li><span>${esc(p.title)}</span><span class="lote">${batchLine(p)}</span></li>`).join('')}</ul><p class="more"><a href="plan.html">Ver las ${S.picks.length} recetas, con salsas y extras</a></p>`;
+      const byDay = {text:'Elegir qué va cada día', href:'semana.html'};
+      if (s === 'now') return [{h:'Elige las recetas de tu semana.', p: coll ? `Para no empezar de cero, ya tienes las ${S.picks.length} de la colección ${coll.name}. Naella las reparte en la semana; cambia lo que no te provoque y confirma.` : `Llevas ${plural(S.picks.length, 'receta', 'recetas')}. Naella las reparte en la semana y tú decides qué va cada día.`, a:'Elegir recetas', light:true, b:byDay}, list];
+      return [{h:`Elegiste ${plural(S.picks.length, 'receta', 'recetas')} para ${people()}.`, p: N.anyEdited() ? 'Ya elegiste qué va algunos días. Cada cambio recalcula la lista de mercado y el orden de preparación.' : 'Naella las repartió en la semana; cámbialo como quieras, día por día. La lista de mercado y la preparación se recalculan solas.', a:'Ver tus recetas', b:byDay}, list];
+    }
+    if (st.key === 'comprar') {
+      const items = marketItems(), left = items.filter(x => !S.shop[x.id]);
+      const head = (t) => `<h3>${t}</h3><ul class="todo">${(s === 'now' ? left : items).slice(0, 5).map(x => `<li><label><input type="checkbox" data-item="${x.id}" ${S.shop[x.id] ? 'checked' : ''}><span>${esc(x.name)}</span><span class="q">${esc(x.total)}</span></label></li>`).join('')}</ul>`;
+      if (s === 'now') {
+        const by = {}; left.forEach(x => by[x.section.label] = (by[x.section.label] || 0) + 1);
+        const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+        return [{h:`Te faltan ${left.length} cosas del mercado.`, p:`La mayoría son ${lower(top[0])}. Marca lo que ya echaste a la bolsa; las cantidades ya son para tus ${people()}.`, a:'Seguir con la lista de mercado', href:'mercado.html#' + left[0].section.id, light:true},
+          head('Lo siguiente en tu lista') + `<p class="more"><a href="mercado.html">Ver la lista completa, ${shopTotal()} cosas</a></p>`];
+      }
+      const plain = `<h3>${s === 'done' ? 'Ya en la bolsa' : 'Así empieza tu lista'}</h3><ul class="plain">${items.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><span>${esc(x.total)}</span></li>`).join('')}</ul>`;
+      if (s === 'done') return [{h:'Ya compraste todo el mercado.', p:`${shopTotal()} cosas en la bolsa, para tus ${people()}.`, a:'Ver la lista de mercado'}, plain];
+      return [{h:'Tu lista de mercado sale sola de tus recetas.', p:`${shopTotal()} cosas calculadas para tus ${people()}, por sección.`, a:'Ver la lista de mercado'}, plain];
+    }
+    if (st.key === 'preparar') {
+      const list = mise(), m = list.find(x => !S.mise[x.id]);
+      const order = `<h3>${s === 'now' ? 'En este orden' : 'El orden que vas a seguir'}</h3><ol class="plain">${list.slice(0, 5).map((t, k) => `<li><span>${k + 1}. ${esc(t.title)}</span><span>${S.mise[t.id] ? 'Lista' : ''}</span></li>`).join('')}</ol><p class="more"><a href="preparar.html">Ver las ${list.length} preparaciones</a></p>`;
+      if (s === 'now') return [{h:`Hoy toca preparar: ${miseTotal() - miseDone()} preparaciones.`, p:`Sigue con ${esc(lower(m.title))}. ${esc(m.why)}`, a:'Seguir preparando', light:true}, order];
+      if (s === 'done') return [{h:'Todo quedó preparado y en la nevera.', p:`${miseTotal()} preparaciones listas.`, a:'Ver la preparación'}, order];
+      return [{h:`Después vienen ${list.length} preparaciones en orden.`, p:'Lo que más se demora va primero. Cada paso dice por qué va ahí y qué utensilios usas.', a:'Ver el orden de preparación'}, order + nightNote('Antes del domingo:')];
+    }
+    const day = plan().days[0];
+    const ps = day ? plates(day.day) : [];
+    const list = `<h3>${day ? day.day : 'Tu semana'}, ya decidido</h3><ul class="plain">${ps.map(p => `<li><span>${esc(p.items.slice(0, 3).map(x => x.name).join(', '))}</span></li>`).join('')}</ul><p class="more"><a href="semana.html">Cambiar qué va cada día</a></p>`;
+    if (s === 'now') return [{h:'Todo está en la nevera. Hoy solo armas.', p:`Sacas los recipientes, calientas lo que va caliente y sirves: ${N.approx(10)} por plato.`, a:'Ver los platos de hoy', light:true}, list];
+    return [{h:`${N.cap(STAGES[3].when)}, sacas, calientas y sirves.`, p:`${mealsCount()} platos ya decididos, ${N.approx(10)} cada uno. Ninguna decisión a la hora de comer.`, a:'Ver cómo se arma un plato'}, list];
+  }
+
+  function render(){
+    document.getElementById('band').innerHTML = STAGES.map((st, i) => {
+      const s = stateOf(i), isOpen = i === open;
+      const [m, preview] = body(i);
+      return `<section class="stage is-${s}${isOpen ? ' is-open' : ''}${s === 'now' ? ' on-dark' : ''}" data-i="${i}" aria-labelledby="stage-${st.key}">
+        <h2 class="stage-h"><button type="button" class="stage-head" id="stage-${st.key}" aria-expanded="${isOpen}" aria-controls="body-${st.key}">
+          ${s === 'done' ? icon('check') : icon(st.key)}<span class="stage-name">${st.name}</span> <span class="stage-status">${statusText(i)}</span>
+        </button></h2>
+        <div class="folded"><p class="line">${esc(st.line())}.</p><span class="when">${s === 'done' ? icon('check', 'tick') : ''}${statusText(i)}</span></div>
+        <div class="body${m.starter ? ' is-starter' : ''}" id="body-${st.key}">
+          <div class="body-main">
+            ${isOpen ? `<h1 class="headline">${m.h}</h1>` : `<p class="headline">${m.h}</p>`}
+            <p class="support">${m.p}</p>
+            <div class="actions">
+              ${m.confirm ? `<button type="button" class="btn btn-big btn-light" data-confirm>${m.a}</button>` : `<a class="btn btn-big ${m.light ? 'btn-light' : 'btn-primary'}" href="${m.href || st.href}">${m.a}</a>`}
+              ${m.b ? `<a class="btn btn-quiet alt" href="${m.b.href}">${m.b.text}</a>` : ''}
+              ${s !== 'now' ? `<button type="button" class="btn btn-quiet alt" data-back>Volver a lo que estás haciendo: ${STAGES[stageIndex()].name.toLowerCase()}</button>` : ''}
+            </div>
+          </div>
+          <div class="preview">${preview}</div>
+        </div>
+      </section>`;
+    }).join('');
+  }
+
+  function renderResume(){
+    const l = S.last || {};
+    const el = document.getElementById('resume');
+    if (!l.href) { el.innerHTML = `<span class="resume-mark" aria-hidden="true"></span><p>${isEmpty() ? '<strong>Semana nueva.</strong> Empieza por elegir tus recetas.' : `<strong>Vas bien.</strong> Llevas ${plural(S.picks.length, 'receta', 'recetas')}; confírmalas para ver tu lista de mercado.`}</p>`; return; }
+    el.innerHTML = `<span class="resume-mark" aria-hidden="true"></span><p><strong>Continúa donde quedaste.</strong> ${esc(l.text)}</p><a class="btn btn-quiet" href="${l.href}">Continuar</a>`;
+  }
+
+  function renderYield(){
+    const empty = !cooked().length;
+    document.querySelector('.yield').classList.toggle('is-empty', empty);
+    document.getElementById('yield').hidden = empty;
+    document.getElementById('yield-p').innerHTML = empty
+      ? 'Todavía nada. Cada receta que elijas aparece aquí con sus porciones, ya calculadas para tus <span data-people></span>.'
+      : 'Cada receta se cocina una sola vez y se reparte en la semana. Las porciones ya están calculadas para tus <span data-people></span>.';
+    document.querySelectorAll('[data-people]').forEach(e => e.textContent = people());
+    document.getElementById('yield').innerHTML = cooked().map(p => `<li><a class="card" href="receta.html?r=${p.slug}">${photo(p.slug, '', '')}<span class="t">${esc(p.title)}</span><span class="lote">${batchLine(p)}</span></a></li>`).join('');
+  }
+
+  const all = () => { render(); renderResume(); renderYield(); N.refreshBand(); };
+  document.getElementById('band').addEventListener('click', e => {
+    const pk = e.target.closest('[data-pick]');
+    if (pk) { const x = pk.dataset.pick; togglePick(x); open = stageIndex(); all(); document.querySelector(`[data-pick="${x}"]`).focus(); return; }
+    if (e.target.closest('[data-confirm]')) {
+      S.confirmed = true; N.visit('mercado.html', 'Confirmaste tu semana. Sigue la lista de mercado.'); save();
+      open = stageIndex(); all(); document.getElementById('stage-' + STAGES[open].key).focus(); return;
+    }
+    if (e.target.closest('[data-back]')) { open = stageIndex(); render(); document.getElementById('stage-' + STAGES[open].key).focus(); return; }
+    const head = e.target.closest('.stage-head');
+    if (head) { const i = +head.closest('.stage').dataset.i; if (i !== open) { open = i; render(); document.getElementById('stage-' + STAGES[i].key).focus(); } }
+  });
+  document.getElementById('band').addEventListener('change', e => {
+    const id = e.target.dataset.item; if (!id) return;
+    S.shop[id] = e.target.checked; save();
+    const before = open;
+    setTimeout(() => { open = stageIndex(); render(); if (open !== before) document.getElementById('stage-' + STAGES[open].key).focus(); }, 380);
+  });
+
+  render(); renderResume(); renderYield();
+})();
+</script>
+</body>
+</html>

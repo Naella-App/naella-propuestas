@@ -1,0 +1,34 @@
+/* Paleta "Tinta y fuego" (de tom-verde). Redefine solo los custom properties de ../brand.css.
+   Cárgala DESPUÉS de los estilos de la página (shared/paletas.js lo hace solo).
+   Tinta como guía (barras y texto de marca), bermellón = lote/fuego, verde = hecho.
+   Geist (títulos y texto) + Geist Mono en --font-highlight para medidas (gramos, porciones, minutos).
+   Contraste medido (WCAG 2.x, sRGB). Reglas: --ink y --sage-ink >= 7:1 en --cream y >= 4.5:1 en
+   --white/--mint/--beige; texto claro sobre --sage-ink >= 4.5:1; --terracotta-ink >= 4.5:1 en
+   --cream/--white/--beige. --sage y --terracotta son rellenos (solo informativo).
+   par                              ratio
+   ink on cream                     13.89  ok
+   ink on white / mint / beige      14.89 / 13.62 / 13.48  ok
+   sage-ink on cream                16.53  ok
+   sage-ink on white / mint / beige 17.72 / 16.20 / 16.03  ok
+   cream / white on sage-ink        16.53 / 17.72  ok
+   white on sage-rendered           11.32  ok
+   terracotta-ink on cream/white/beige 5.34 / 5.72 / 5.18  ok
+   white / ink on sage (relleno)     5.02 /  2.97  info
+   white / ink on terracotta (rell.) 3.13 /  4.76  info
+*/
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+:root{
+  --cream:#F7F7F6;          /* fondo de página, gris papel */
+  --white:#FFFFFF;
+  --ink:#27272A;            /* tinta */
+  --sage:#15803D;           /* relleno guía: verde hecho/progreso */
+  --sage-rendered:#3A3A3E;  /* tinta media (barras con texto claro) */
+  --sage-ink:#18181B;       /* tinta profunda: texto de marca y barras oscuras */
+  --mint:#EEF7F0;           /* superficie suave "hecho" */
+  --beige:#FFF1E8;          /* superficie secundaria (fuego claro) */
+  --terracotta:#FF5A00;     /* relleno de acento: bermellón */
+  --terracotta-ink:#B93A06; /* texto de acento */
+  --font-heading:'Geist',system-ui,sans-serif;
+  --font-highlight:'Geist Mono',ui-monospace,monospace;
+  --font-body:'Geist',system-ui,sans-serif;
+}

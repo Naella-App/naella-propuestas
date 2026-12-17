@@ -1,0 +1,121 @@
+html[data-paleta="marca"] {
+  /* Palettes (S21). paletas.js sets <html data-paleta> before first paint; "pizarra" has no block and reads the :root Almanac colours below. Each block redefines only colour roles, never type or space; html[...] outranks :root, so order does not matter. */
+  /* Marca 2025 (shared/brand.css): cream and beige paper, sage ink and rules (#2F3832, #4A564E), terracotta (#8A4F3D) as the one accent. */
+  --color-paper: oklch(91.5% 0.020 85);
+  --color-paper-2: oklch(88.5% 0.022 82);
+  --color-paper-3: oklch(85% 0.024 78);
+  --color-sheet: oklch(97.5% 0.008 90);
+  --color-ink: oklch(27% 0.016 156);
+  --color-ink-2: oklch(33% 0.016 156);
+  --color-muted: oklch(42% 0.020 156);
+  --color-rule: oklch(80% 0.022 80);
+  --color-rule-2: oklch(40% 0.020 156);
+  --color-accent: oklch(45.5% 0.085 38);
+  --color-accent-2: oklch(39% 0.075 38);
+  --color-accent-ink: oklch(97.5% 0.008 90);
+  --color-focus: oklch(45.5% 0.085 38);
+  --color-accent-wash: oklch(90% 0.032 55);
+  --color-scrim: oklch(27% 0.016 156 / 0.18);
+  --shadow-pop: 0 1px 2px oklch(20% 0.016 156 / 0.05);
+}
+html[data-paleta="plaza"] {
+  /* Plaza verde (shared/paletas/plaza.css): mint paper (#E2F1E6), white-mint sheet, green ink (#15261A), deep teal (#0F595E) as the action. */
+  --color-paper: oklch(92% 0.026 154);
+  --color-paper-2: oklch(89% 0.028 154);
+  --color-paper-3: oklch(85.5% 0.030 154);
+  --color-sheet: oklch(98.5% 0.008 150);
+  --color-ink: oklch(22% 0.032 153);
+  --color-ink-2: oklch(29% 0.032 153);
+  --color-muted: oklch(40% 0.035 170);
+  --color-rule: oklch(81% 0.030 154);
+  --color-rule-2: oklch(34.7% 0.055 202);
+  --color-accent: oklch(42.5% 0.067 202);
+  --color-accent-2: oklch(34.7% 0.055 202);
+  --color-accent-ink: oklch(98.5% 0.008 150);
+  --color-focus: oklch(42.5% 0.067 202);
+  --color-accent-wash: oklch(91% 0.035 200);
+  --color-scrim: oklch(22% 0.032 153 / 0.18);
+  --shadow-pop: 0 1px 2px oklch(20% 0.032 153 / 0.05);
+}
+html[data-paleta="guayaba"] {
+  /* Guayaba (shared/paletas/guayaba.css): guayaba-pink paper (#F7E6EA), cream sheet (#FFF8F6), plum ink and rules (#2B1A2E, #4A2550), guayaba red (#A81F45) as the action. */
+  --color-paper: oklch(92% 0.024 2);
+  --color-paper-2: oklch(89% 0.027 2);
+  --color-paper-3: oklch(85.5% 0.030 2);
+  --color-sheet: oklch(98.4% 0.008 37);
+  --color-ink: oklch(24.9% 0.044 321);
+  --color-ink-2: oklch(31.1% 0.054 321);
+  --color-muted: oklch(42% 0.050 321);
+  --color-rule: oklch(81% 0.032 2);
+  --color-rule-2: oklch(33.3% 0.086 322);
+  --color-accent: oklch(47% 0.171 11);
+  --color-accent-2: oklch(39% 0.150 11);
+  --color-accent-ink: oklch(98.4% 0.008 37);
+  --color-focus: oklch(47% 0.171 11);
+  --color-accent-wash: oklch(91% 0.040 10);
+  --color-scrim: oklch(24.9% 0.044 321 / 0.18);
+  --shadow-pop: 0 1px 2px oklch(20% 0.044 321 / 0.05);
+}
+html[data-paleta="tinta"] {
+  /* Tinta y fuego (shared/paletas/tinta.css): grey paper (#F7F7F6), white sheet, zinc ink (#18181B), vermilion (#B93A06, deepened for AA on paper) as the action. */
+  --color-paper: oklch(92% 0.002 106);
+  --color-paper-2: oklch(89% 0.002 106);
+  --color-paper-3: oklch(85.5% 0.002 106);
+  --color-sheet: oklch(99.4% 0.001 106);
+  --color-ink: oklch(21% 0.006 286);
+  --color-ink-2: oklch(27.4% 0.005 286);
+  --color-muted: oklch(42% 0.010 286);
+  --color-rule: oklch(81% 0.003 106);
+  --color-rule-2: oklch(30% 0.005 286);
+  --color-accent: oklch(48% 0.160 38);
+  --color-accent-2: oklch(40% 0.135 38);
+  --color-accent-ink: oklch(99.4% 0.001 106);
+  --color-focus: oklch(48% 0.160 38);
+  --color-accent-wash: oklch(93% 0.035 50);
+  --color-scrim: oklch(21% 0.006 286 / 0.18);
+  --shadow-pop: 0 1px 2px oklch(20% 0.006 286 / 0.05);
+}
+html[data-paleta="cilantro"] {
+  /* Cilantro (shared/paletas/cilantro.css): lime-grey paper (#EEF1E8), near-white sheet, near-black ink (#0E0F0C), forest (#244A0A, lifted) as the action, lime wash (#EEFBE4). */
+  --color-paper: oklch(92% 0.020 125);
+  --color-paper-2: oklch(89% 0.022 125);
+  --color-paper-3: oklch(85.5% 0.024 125);
+  --color-sheet: oklch(98.6% 0.008 124);
+  --color-ink: oklch(16.6% 0.006 122);
+  --color-ink-2: oklch(24% 0.020 130);
+  --color-muted: oklch(40% 0.030 130);
+  --color-rule: oklch(81% 0.024 125);
+  --color-rule-2: oklch(28.7% 0.084 135);
+  --color-accent: oklch(42% 0.110 136);
+  --color-accent-2: oklch(33% 0.090 135);
+  --color-accent-ink: oklch(98.6% 0.008 124);
+  --color-focus: oklch(42% 0.110 136);
+  --color-accent-wash: oklch(92% 0.070 130);
+  --color-scrim: oklch(16.6% 0.006 122 / 0.18);
+  --shadow-pop: 0 1px 2px oklch(20% 0.006 122 / 0.05);
+}
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  /* app scale, ratio 1.2 from an 18px body; the floor is 17px (beta complaint "la letra es muy pequeña"), so xs and sm are both 17px */
+  --text-xs: 1.0625rem; --text-sm: 1.0625rem; --text-md: 1.125rem; --text-lg: 1.35rem; --text-xl: 1.62rem; --text-2xl: 1.944rem; --text-3xl: 2.333rem; --text-4xl: 2.8rem;
+  --text-display-s: 1.944rem; --text-display: 2.333rem; --text-section: 1.62rem; --text-title: 1.35rem; --text-lead: 1.35rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
+  --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
+  --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-sheet: oklch(93.5% 0.008 245);
+  --color-accent-wash: oklch(90% 0.035 350);
+  --shadow-pop: 0 1px 2px oklch(20% 0.01 245 / 0.05);
+  --color-scrim: oklch(16% 0.020 245 / 0.18);
+  --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Newsreader", ui-serif, Georgia, serif;
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 0; --radius-pill: 2px; --rule-hair: 1px; --rule-bar: 2px; --shadow-card: none;
+  --tracking-display: -0.02em; --display-weight: 600;
+}

@@ -1,0 +1,193 @@
+/* Naella flujos, 01: El ritual.
+   Color and type tokens come from ../shared/brand.css plus the palette that paletas.js loads last
+   (default: plaza). This file only maps roles onto those tokens: no hex values below, so every
+   palette in the selector works. */
+
+:root{
+  --ground: var(--cream);
+  --done-bg: var(--mint);          /* etapa lista */
+  --now-bg: var(--sage-ink);       /* etapa en curso: texto claro encima */
+  --later-bg: var(--beige);        /* etapa que viene */
+  --line: color-mix(in srgb, var(--ink) 16%, var(--cream));
+  --line-soft: color-mix(in srgb, var(--ink) 10%, var(--cream));
+  --line-dark: color-mix(in srgb, var(--cream) 32%, transparent);
+  --mark: var(--terracotta-ink);   /* foco y marcas pequeñas */
+  /* the batch accent ("lote"): the palette's accent fill, lightened so --ink always reads on it
+     (plaza mango and the brand terracotta are too light or too mid for white text) */
+  --lote-bg: color-mix(in srgb, var(--terracotta) 62%, var(--white));
+  --lote-ink: var(--ink);
+
+  /* type scale (fixed, Operate) */
+  --t-display: 56px;
+  --t-h1: 52px;
+  --t-h2: 30px;
+  --t-h3: 21px;
+  --t-line: 23px;                  /* a stage's one plain line */
+  --t-body: var(--text-body);      /* 18px */
+  --t-small: var(--text-small);    /* 17px, the floor (S14) */
+
+  --pad-x: 56px;
+  --radius-band: 22px;
+  --radius-ctl: 12px;
+  --radius-photo: 8px;
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font:400 var(--t-body)/1.55 var(--font-body);
+  font-variant-numeric:lining-nums;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--mint); color:var(--ink)}
+img{display:block; max-width:100%}
+a{color:var(--sage-ink); text-underline-offset:4px; text-decoration-thickness:1.5px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--mark); outline-offset:3px; border-radius:6px}
+.on-dark :focus-visible{outline-color:var(--cream)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--font-heading); font-weight:400; letter-spacing:-.01em; text-wrap:balance; font-variant-numeric:lining-nums}
+h1{font-size:var(--t-h1); line-height:1.06}
+h2{font-size:var(--t-h2); line-height:1.15; font-weight:500}
+h3{font:500 var(--t-h3)/1.3 var(--font-body)}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.skip{position:absolute; left:16px; top:-60px; background:var(--ink); color:var(--cream); padding:10px 16px; border-radius:8px; z-index:20}
+.skip:focus{top:12px}
+
+/* ---------- header ---------- */
+.top{display:flex; align-items:center; gap:28px; padding:18px var(--pad-x); min-height:76px}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink)}
+.brand img{width:38px; height:38px; border-radius:50%}
+.brand span{font:500 30px/1 var(--font-heading); letter-spacing:.01em}
+.top-plan{font-size:var(--t-small); color:var(--sage-ink); margin-left:8px}
+.top-plan a{color:inherit; font-weight:500}
+.top-links{margin-left:auto; display:flex; gap:30px; align-items:center}
+.top-links a{font-weight:500; text-decoration:none; padding:6px 2px; border-bottom:2px solid transparent}
+.top-links a:hover{border-bottom-color:currentColor}
+.top-links a[aria-current="page"]{border-bottom-color:var(--mark); color:var(--ink)}
+
+/* ---------- the ritual band: shared ---------- */
+.stage-name{font:500 20px/1.2 var(--font-heading); letter-spacing:0}
+.stage-icon{width:26px; height:26px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.ritual-slim li.is-done, .stage.is-done{background:var(--done-bg); color:var(--ink)}
+.ritual-slim li.is-now, .stage.is-now{background:var(--now-bg); color:var(--cream)}
+.ritual-slim li.is-later, .stage.is-later{background:var(--later-bg); color:var(--ink)}
+.stage.is-done, .ritual-slim li.is-done{box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--sage-ink) 22%, transparent)}
+
+/* slim band, every inner page */
+.ritual-slim-wrap{position:sticky; top:0; z-index:10; background:var(--ground); padding:10px var(--pad-x) 14px}
+.ritual-slim{display:flex; gap:5px; list-style:none; margin:0; padding:0; border-radius:16px; overflow:hidden}
+.ritual-slim li{flex:1 1 0; min-width:0; transition:flex-grow 240ms var(--ease)}
+.ritual-slim li.is-focus{flex-grow:2}
+.ritual-slim li.is-now:not(.is-focus){flex-grow:1.35}
+.ritual-slim a{display:flex; align-items:center; gap:14px; height:72px; padding:0 22px; text-decoration:none; color:inherit; white-space:nowrap; overflow:hidden}
+.ritual-slim a:hover .stage-name{text-decoration:underline; text-underline-offset:5px}
+.ritual-slim .is-done a, .ritual-slim .is-later a{color:var(--ink)}
+.ritual-slim .is-now a{color:var(--cream)}
+.ritual-slim a:focus-visible{outline-offset:-5px}
+.seg-text{display:flex; flex-direction:column; gap:1px; min-width:0}
+.seg-result{font-size:var(--t-small); line-height:1.25; overflow:hidden; text-overflow:ellipsis}
+.is-done .seg-result, .is-later .seg-result{color:var(--sage-ink)}
+.is-now .seg-result{color:var(--mint)}
+
+/* ---------- page scaffolding ---------- */
+.page{padding:28px var(--pad-x) 96px}
+.page-head{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:40px; align-items:end; margin-bottom:40px}
+.lede{font-size:20px; line-height:1.5; max-width:62ch; margin-top:14px; color:var(--ink)}
+.muted{color:var(--sage-ink)}
+
+/* the batch highlight: "4 comidas, 8 porciones" */
+.lote{display:inline-block; padding:2px 10px; border-radius:999px; background:var(--lote-bg); color:var(--lote-ink); font-size:var(--t-small); font-weight:500; line-height:1.5; white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* the night-before reminder */
+.night{display:flex; gap:16px; align-items:flex-start; padding:18px 20px; border-radius:14px; background:var(--lote-bg); color:var(--lote-ink)}
+.night svg{width:26px; height:26px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; margin-top:2px}
+.night strong{font-weight:600}
+.night a{color:inherit; font-weight:500}
+
+/* buttons */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:54px; padding:14px 26px; border-radius:var(--radius-ctl);
+  font:500 18px/1.2 var(--font-body); text-decoration:none; cursor:pointer;
+  border:1.5px solid transparent; transition:background-color 160ms var(--ease), color 160ms var(--ease);
+}
+.btn svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.btn-primary{background:var(--sage-ink); color:var(--cream)}
+.btn-primary:hover{background:var(--ink); color:var(--cream)}
+.btn-light{background:var(--cream); color:var(--ink)}
+.btn-light:hover{background:var(--white); color:var(--ink)}
+.btn-quiet{background:transparent; color:var(--sage-ink); border-color:var(--sage-ink)}
+.btn-quiet:hover{background:var(--mint); color:var(--ink)}
+.btn-big{min-height:62px; padding:16px 28px; font-size:20px}
+.btn[disabled]{opacity:.55; cursor:not-allowed}
+
+/* add / remove a recipe from the week (plan, explorar, receta) */
+.pick{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border-radius:999px; border:1.5px solid var(--sage-ink); background:transparent; color:var(--sage-ink); font:500 var(--t-small)/1 var(--font-body); cursor:pointer}
+.pick svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.pick:hover{background:var(--mint); color:var(--ink)}
+.pick[aria-pressed="true"]{background:var(--sage-ink); color:var(--cream); border-color:var(--sage-ink)}
+.pick[aria-pressed="true"]:hover{background:var(--ink)}
+
+/* checkboxes: native, branded */
+input[type="checkbox"]{width:24px; height:24px; accent-color:var(--sage-ink); margin:0; flex:none; cursor:pointer}
+.stage.is-now input[type="checkbox"], .on-dark input[type="checkbox"]{accent-color:var(--mint)}
+
+/* stepper */
+.stepper{display:inline-flex; align-items:center; border:1.5px solid var(--sage-ink); border-radius:var(--radius-ctl); overflow:hidden}
+.stepper button{width:52px; height:52px; border:0; background:transparent; color:var(--sage-ink); font:400 26px/1 var(--font-body); cursor:pointer}
+.stepper button:hover{background:var(--mint)}
+.stepper button[disabled]{opacity:.4; cursor:not-allowed}
+.stepper output{min-width:64px; text-align:center; font:400 30px/1 var(--font-heading); font-variant-numeric:lining-nums}
+
+/* the palette pill sits fixed at bottom left (12px + 44px): the footer clears it on both axes */
+.foot{padding:28px var(--pad-x) 64px 128px; border-top:1px solid var(--line); display:flex; gap:24px; align-items:center; color:var(--sage-ink); font-size:var(--t-small)}
+.foot:empty{display:none}
+.foot button{background:none; border:0; color:var(--sage-ink); font:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer; padding:0}
+
+/* toggle chips (days, filters) */
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border-radius:999px; border:1.5px solid var(--sage-ink); color:var(--sage-ink); background:transparent; font:500 17px/1 var(--font-body); cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sage-ink); color:var(--cream)}
+.chip:hover{border-color:var(--ink)}
+
+/* S15: native selects for what goes in each meal, styled only at the box */
+select{font:400 var(--t-small)/1.3 var(--font-body); color:var(--ink); background-color:var(--white); border:1.5px solid color-mix(in srgb, var(--sage-ink) 55%, var(--white)); border-radius:var(--radius-ctl); min-height:48px; padding:10px 12px; width:100%; cursor:pointer}
+select:hover{border-color:var(--sage-ink)}
+select:focus-visible{outline:3px solid var(--mark); outline-offset:2px; border-color:var(--sage-ink)}
+/* "you changed this": words, in the accent ink, never colour alone */
+.changed{color:var(--terracotta-ink); font-weight:500; font-size:var(--t-small)}
+.btn-link{background:none; border:0; padding:10px 0; min-height:44px; color:var(--sage-ink); font:500 var(--t-small)/1.2 var(--font-body); text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1.5px; cursor:pointer}
+.btn-link:hover{color:var(--ink)}
+.btn-link[disabled]{opacity:.55; cursor:not-allowed}
+
+/* S18: an inner page before any recipe is chosen. The stage's own icon, one sentence of what is
+   missing, one way forward, and a plain list of what will be here. Rows, not cards. */
+.empty-stage{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); gap:64px; align-items:start; padding:44px 0 8px; border-top:1.5px solid var(--sage-ink)}
+.empty-main{display:flex; flex-direction:column; align-items:flex-start}
+.empty-icon{width:56px; height:56px; fill:none; stroke:var(--sage-ink); stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round; margin-bottom:22px}
+.empty-main h2{font-size:44px; line-height:1.08; font-weight:400; max-width:20ch}
+.empty-main p{font-size:20px; line-height:1.5; max-width:46ch; margin-top:18px}
+.empty-actions{display:flex; flex-wrap:wrap; gap:14px; margin-top:32px; align-items:center}
+.empty-see{padding:26px 28px; border-radius:16px; background:var(--later-bg)}
+.empty-see h3{margin-bottom:8px}
+.empty-see ul{list-style:none; margin:0; padding:0}
+.empty-see li{display:grid; grid-template-columns:14px minmax(0,1fr); gap:14px; padding:12px 0; border-top:1px solid var(--line); line-height:1.4}
+.empty-see li::before{content:""; width:8px; height:8px; margin-top:.5em; border-radius:50%; background:var(--sage-ink)}
+
+/* pick buttons on the dark "now" stage */
+.on-dark .pick{border-color:var(--cream); color:var(--cream)}
+.on-dark .pick:hover{background:var(--cream); color:var(--ink)}
+.on-dark .pick[aria-pressed="true"]{background:var(--cream); color:var(--ink); border-color:var(--cream)}
+.on-dark .pick[aria-pressed="true"]:hover{background:var(--white)}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important; animation:none !important}
+}
+@media (max-width: 1100px){
+  :root{--pad-x:28px; --t-display:46px; --t-h1:42px}
+}

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es-CO">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planear · Naella</title>
+<link rel="icon" href="../shared/img/naella-iso.png">
+<link rel="stylesheet" href="../shared/brand.css">
+<script src="../shared/paletas.js" data-default="plaza"></script>
+<link rel="stylesheet" href="ritual.css">
+<style>
+  .plan{display:grid; grid-template-columns:340px minmax(0,1fr); gap:60px; align-items:start}
+  .side{position:sticky; top:120px; display:flex; flex-direction:column; gap:34px}
+  .field h2{font:500 var(--t-h3)/1.3 var(--font-body); margin-bottom:12px}
+  .field p{font-size:var(--t-small); color:var(--sage-ink); margin-top:10px}
+  .coll{display:grid; grid-template-columns:92px 1fr; gap:16px; align-items:start; padding:16px; border-radius:16px; background:var(--later-bg)}
+  .coll img{width:92px; height:116px; object-fit:cover; border-radius:var(--radius-photo)}
+  .coll h3{font:500 22px/1.2 var(--font-heading)}
+  .coll p{color:var(--ink); margin:4px 0 12px; font-size:var(--t-small)}
+  .coll .btn{min-height:44px; padding:8px 16px; font-size:var(--t-small)}
+  .coll .using{font-weight:500; color:var(--sage-ink)}
+  .confirm{display:flex; flex-direction:column; align-items:flex-end; gap:12px}
+  .confirm .ok{display:flex; align-items:center; gap:10px; color:var(--sage-ink); font-weight:500}
+  .confirm .ok svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2}
+
+  .comp{margin-bottom:44px; scroll-margin-top:120px}
+  .comp-head{display:flex; align-items:baseline; gap:18px; padding-bottom:10px; border-bottom:1.5px solid var(--sage-ink)}
+  .comp-head p{font-size:var(--t-small); color:var(--sage-ink)}
+  .comp-head .count{margin-left:auto; white-space:nowrap; font-size:var(--t-small); color:var(--sage-ink)}
+  .rows{list-style:none; margin:0; padding:0}
+  .row{display:grid; grid-template-columns:104px minmax(0,1fr) auto; gap:22px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line)}
+  .row img, .row .noimg{width:104px; height:78px; object-fit:cover; border-radius:var(--radius-photo)}
+  .row .noimg{background:var(--mint)}
+  .row h3{font:500 22px/1.2 var(--font-heading)}
+  .row h3 a{color:var(--ink); text-decoration-color:var(--line)}
+  .row h3 a:hover{text-decoration-color:currentColor}
+  .row .d{font-size:var(--t-small); color:var(--sage-ink); margin-top:4px; line-height:1.4}
+  .row .tags{display:flex; gap:12px; align-items:center; margin-top:8px; flex-wrap:wrap; font-size:var(--t-small)}
+  .row .warn{color:var(--terracotta-ink); font-weight:500}
+  .row.is-off h3 a{color:var(--sage-ink)}
+  .row.is-off img{opacity:.7}
+
+  .week-wrap{margin-top:20px}
+  .week-wrap > h2{margin-bottom:6px}
+  .week-head{display:flex; align-items:flex-end; justify-content:space-between; gap:28px; margin-bottom:18px}
+  .week-head p{color:var(--sage-ink); max-width:62ch; margin-top:6px}
+  .week-head .btn{flex:none}
+  .week thead th a{color:inherit; text-decoration-thickness:1px; text-decoration-color:var(--line)}
+  .week thead th a:hover{text-decoration-color:currentColor}
+  .week thead th .changed{display:block; font-family:var(--font-body); margin-top:4px}
+  .week-off{margin-top:14px; color:var(--sage-ink); font-size:var(--t-small)}
+  .week{width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed}
+  .week th, .week td{vertical-align:top; text-align:left}
+  .week thead th{font:400 26px/1.1 var(--font-heading); padding:0 12px 12px; border-bottom:1.5px solid var(--sage-ink)}
+  .week thead th.off{color:var(--sage-ink); font-style:italic}
+  .week th[scope="row"]{width:108px; font:500 var(--t-small)/1.3 var(--font-body); color:var(--sage-ink); padding:16px 10px 16px 0}
+  .week td{padding:16px 12px; border-bottom:1px solid var(--line)}
+  .week td.off{background:color-mix(in srgb, var(--beige) 55%, transparent)}
+  .week td.off p{color:var(--sage-ink); font-size:var(--t-small)}
+  .week tbody tr:last-child td{border-bottom:0}
+  .meal{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+  .meal li{font-size:var(--t-small); line-height:1.35}
+  .meal li.rec{font-weight:500}
+  .meal a{color:inherit; text-decoration-thickness:1px; text-decoration-color:var(--line)}
+  .meal a:hover{text-decoration-color:currentColor}
+  .confirm .need{font-size:var(--t-small); color:var(--sage-ink); max-width:30ch; text-align:right}
+  /* S18: before the first recipe, the week is a promise, not a table of "Vacía" */
+  .week-empty{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:4px}
+  .week-empty div{padding:16px 14px 18px; border-radius:12px; background:var(--later-bg); min-height:120px; display:flex; flex-direction:column; justify-content:space-between}
+  .week-empty strong{font:400 24px/1.1 var(--font-heading)}
+  .week-empty span{font-size:var(--t-small); color:var(--sage-ink)}
+  .week-empty-note{margin-top:16px; max-width:62ch}
+</style>
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1 id="title">Las recetas de tu semana</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="confirm" id="confirm"></div>
+  </div>
+  <div class="plan">
+    <aside class="side" aria-label="Ajustes de la semana">
+      <div class="field" id="comensales">
+        <h2>Comensales</h2>
+        <div class="stepper" role="group" aria-label="Número de comensales">
+          <button type="button" data-d="-1" aria-label="Un comensal menos">−</button>
+          <output id="people" aria-live="polite"></output>
+          <button type="button" data-d="1" aria-label="Un comensal más">+</button>
+        </div>
+        <p>Uno solo para toda la semana. Las porciones, la lista de mercado y la preparación salen de este número.</p>
+      </div>
+      <div class="field">
+        <h2>Días que planeas</h2>
+        <div class="chips" id="days"></div>
+      </div>
+      <div class="field">
+        <h2>Comidas que planeas</h2>
+        <div class="chips" id="meals"></div>
+        <p>Qué va en cada día y en cada comida lo eliges en <a href="semana.html">día por día</a>.</p>
+      </div>
+      <div class="field" id="colecciones">
+        <h2>Para no empezar de cero</h2>
+        <div id="collections"></div>
+      </div>
+    </aside>
+    <div>
+      <div id="comps"></div>
+      <section class="week-wrap" aria-labelledby="week-h">
+        <div class="week-head">
+          <div>
+            <h2 id="week-h">Así queda tu semana</h2>
+            <p id="week-p">Naella te sugiere esta repartición de tus recetas; cámbiala como quieras, día por día. Lo que no es receta (huevos, arepa, fruta, ensaladas frescas) se sirve al momento y ya está en tu lista de mercado.</p>
+          </div>
+          <a class="btn btn-primary" href="semana.html" id="by-day">Elegir qué va cada día</a>
+        </div>
+        <div id="week-empty" hidden></div>
+        <table class="week" id="week"></table>
+        <p class="week-off" id="week-off"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="ritual.js"></script>
+<script>
+(function(){
+  const {S, D, R, O, DAYS, MEALS, COMPONENTS, COLLECTIONS, ORDER, VEG, esc, plural, listJoin, save, portions, batchLine, mealsCount, plan, compOf, refreshBand, icon, photo, togglePick, useCollection, toggleDay, toggleMeal, dayEdited, daySlug} = N;
+  N.mount({page:'plan', focus:'planear'});
+
+  function render(){
+    const empty = N.isEmpty();
+    document.getElementById('title').textContent = empty ? 'Elige las recetas de tu semana' : 'Las recetas de tu semana';
+    const ps = Object.fromEntries(portions().map(p => [p.slug, p]));
+    const active = S.days.filter(Boolean).length;
+    document.getElementById('lede').textContent = S.confirmed
+      ? `${plural(S.picks.length, 'receta', 'recetas')} para ${plural(S.people, 'comensal', 'comensales')}, ${mealsCount()} comidas. Si cambias algo aquí, la lista de mercado y la preparación se recalculan solas.`
+      : empty ? 'Tu semana está vacía. Con una o dos proteínas, una base y un vegetal ya tienes semana: Naella reparte las comidas, saca la lista de mercado y el orden de preparación.'
+      : 'Elige por componente. Con lo que elijas, Naella reparte las comidas de la semana, saca la lista de mercado y el orden de preparación.';
+    document.getElementById('people').textContent = S.people;
+    document.querySelector('[data-d="-1"]').disabled = S.people <= 1;
+    document.querySelector('[data-d="1"]').disabled = S.people >= 8;
+    document.getElementById('days').innerHTML = DAYS.map((d, i) => `<button type="button" class="chip" aria-pressed="${!!S.days[i]}" data-day="${i}" ${S.days[i] && active === 1 ? 'disabled' : ''}>${d}</button>`).join('');
+    const activeMeals = S.meals.filter(Boolean).length;
+    document.getElementById('meals').innerHTML = MEALS.map((l, k) => `<button type="button" class="chip" aria-pressed="${!!S.meals[k]}" data-meal="${k}" ${S.meals[k] && activeMeals === 1 ? 'disabled' : ''}>${l}</button>`).join('');
+
+    document.getElementById('collections').innerHTML = COLLECTIONS.map(c => `<div class="coll"><img src="${N.IMG}${c.cover}" alt="">
+      <div><h3>${esc(c.name)}</h3><p>Colección de un planeador de Naella: ${c.all.length} recetas, ${c.slugs.length} para una semana en lote.</p>
+      ${S.from === c.id ? `<span class="using">Es tu punto de partida</span>` : `<button type="button" class="btn btn-quiet" data-coll="${c.id}">Empezar con estas ${c.slugs.length}</button>`}</div></div>`).join('');
+
+    document.getElementById('comps').innerHTML = COMPONENTS.map(c => {
+      const recs = ORDER.filter(s => compOf(s) === c.key);
+      const chosen = recs.filter(s => S.picks.includes(s)).length;
+      return `<section class="comp" id="c-${c.key}" aria-labelledby="h-${c.key}">
+        <div class="comp-head"><h2 id="h-${c.key}">${c.name}</h2><p>${c.help}</p><span class="count">${chosen} de ${recs.length}</span></div>
+        <ul class="rows">${recs.map(s => {
+          const on = S.picks.includes(s), p = ps[s], r = R[s];
+          const tag = on ? (p ? `<span class="lote">${batchLine(p)}</span>` : `<span class="warn">No está en ninguna comida de tu semana.</span> <a href="semana.html">Elegir dónde va</a>`) : '';
+          return `<li class="row${on ? '' : ' is-off'}">
+            ${photo(s, '', '') || '<span class="noimg"></span>'}
+            <div><h3><a href="receta.html?r=${s}&desde=plan">${esc(r.title)}</a></h3><p class="d">${esc(r.description)}</p>${tag || VEG.has(s) ? `<div class="tags">${tag}${VEG.has(s) ? '<span class="muted">Sin carne</span>' : ''}</div>` : ''}</div>
+            <button type="button" class="pick" data-pick="${s}" aria-pressed="${on}" aria-label="${on ? 'Quitar de tu semana' : 'Agregar a tu semana'}: ${esc(r.title)}">${on ? icon('check', '') + 'En tu semana' : icon('plus', '') + 'Agregar'}</button>
+          </li>`;
+        }).join('')}</ul>
+      </section>`;
+    }).join('');
+
+    document.getElementById('confirm').innerHTML = S.confirmed
+      ? `<p class="ok">${icon('check','')}Semana confirmada</p><a class="btn btn-primary btn-big" href="mercado.html">Ir a la lista de mercado</a><a class="btn btn-quiet" href="semana.html">Elegir qué va cada día</a>`
+      : `<button type="button" class="btn btn-primary btn-big" id="do-confirm" ${S.picks.length ? '' : 'disabled aria-describedby="need"'}>Confirmar y ver la lista de mercado</button>${S.picks.length ? '' : '<p class="need" id="need">Elige al menos una receta para confirmar.</p>'}`;
+
+    const we = document.getElementById('week-empty');
+    we.hidden = !empty;
+    document.getElementById('week').hidden = empty;
+    document.getElementById('by-day').hidden = empty;
+    document.getElementById('week-p').hidden = empty;
+    if (empty) {
+      we.innerHTML = `<div class="week-empty">${DAYS.map((d, i) => S.days[i] ? `<div><strong>${d}</strong><span>${plural(S.meals.filter(Boolean).length, 'comida', 'comidas')} por llenar</span></div>` : '').join('')}</div>
+        <p class="week-empty-note">Apenas elijas tu primera receta, Naella la reparte aquí. Después cambias lo que quieras en <a href="semana.html">día por día</a>.</p>`;
+      we.querySelector('.week-empty').style.gridTemplateColumns = `repeat(${S.days.filter(Boolean).length},minmax(0,1fr))`;
+      document.getElementById('week-off').textContent = '';
+      refreshBand(); return;
+    }
+    const labels = MEALS.filter((l, k) => S.meals[k]);
+    const days = plan().days;
+    const on = DAYS.map((d, i) => i).filter(i => S.days[i]);
+    document.getElementById('week').innerHTML = `<caption class="sr-only">Tu semana, comida por comida</caption>
+      <thead><tr><td></td>${on.map(i => `<th scope="col"><a href="semana.html#dia-${daySlug(i)}">${DAYS[i]}</a>${dayEdited(i) ? '<span class="changed">Cambiado</span>' : ''}</th>`).join('')}</tr></thead>
+      <tbody>${labels.map((l, r) => `<tr><th scope="row">${l}</th>${on.map(i => {
+        const d = DAYS[i];
+        const meals = (days.find(x => x.day === d) || { meals: [] }).meals.filter(m => m.mealLabel === l);
+        const rank = ['proteina', 'vegetales', 'carbs', 'grasas', 'frutas'];
+        meals.sort((a, b) => rank.indexOf(a.category) - rank.indexOf(b.category));
+        if (!meals.length) return `<td class="off"><p>Vacía</p></td>`;
+        return `<td><ul class="meal">${meals.map(m => m.recipeSlug ? `<li class="rec"><a href="receta.html?r=${m.recipeSlug}&desde=plan">${esc(R[m.recipeSlug].title)}</a></li>` : `<li>${esc(O[m.optionId].name)}</li>`).join('')}</ul></td>`;
+      }).join('')}</tr>`).join('')}</tbody>`;
+    const ni = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' ni ' + a[a.length - 1];
+    const offDays = DAYS.filter((d, i) => !S.days[i]).map(d => 'el ' + d.toLowerCase());
+    const offMeals = MEALS.filter((l, k) => !S.meals[k]).map(l => 'la ' + l.toLowerCase());
+    document.getElementById('week-off').textContent = [offDays.length ? `No planeas ${ni(offDays)}.` : '', offMeals.length ? `No planeas ${ni(offMeals)}.` : ''].filter(Boolean).join(' ');
+    refreshBand();
+  }
+
+  document.addEventListener('click', e => {
+    const d = e.target.closest('[data-d]');
+    if (d) { S.people = Math.min(8, Math.max(1, S.people + +d.dataset.d)); save(); render(); return; }
+    const day = e.target.closest('[data-day]');
+    if (day) { const i = +day.dataset.day; toggleDay(i); render(); document.querySelector(`[data-day="${i}"]`).focus(); return; }
+    const ml = e.target.closest('[data-meal]');
+    if (ml) { const k = +ml.dataset.meal; toggleMeal(k); render(); document.querySelector(`[data-meal="${k}"]`).focus(); return; }
+    const pk = e.target.closest('[data-pick]');
+    if (pk) { const s = pk.dataset.pick; togglePick(s); render(); document.querySelector(`[data-pick="${s}"]`).focus(); return; }
+    const co = e.target.closest('[data-coll]');
+    if (co) { useCollection(co.dataset.coll); render(); return; }
+    if (e.target.closest('#do-confirm')) { S.confirmed = true; N.visit('mercado.html', 'Confirmaste tu semana. Sigue la lista de mercado.'); save(); location.href = 'mercado.html'; }
+  });
+  render();
+  if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

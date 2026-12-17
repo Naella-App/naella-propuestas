@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-CO">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recetas · Naella</title>
+<link rel="icon" href="../shared/img/naella-iso.png">
+<link rel="stylesheet" href="../shared/brand.css">
+<script src="../shared/paletas.js" data-default="plaza"></script>
+<link rel="stylesheet" href="ritual.css">
+<style>
+  .lib{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:56px; align-items:start}
+  .filters{margin:0 0 30px}
+  .grid{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:44px 26px}
+  .grid img, .grid .noimg{width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:var(--radius-photo)}
+  .grid .noimg{display:block; background:var(--mint)}
+  .grid a{text-decoration:none; color:var(--ink); display:block}
+  .grid .t{display:block; font:500 24px/1.2 var(--font-heading); margin-top:14px}
+  .grid a:hover .t{text-decoration:underline; text-underline-offset:4px}
+  .grid .c{display:block; font-size:var(--t-small); color:var(--sage-ink); margin-top:4px}
+  .grid .d{display:block; font-size:var(--t-small); margin-top:6px; line-height:1.45}
+  .grid .act{display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:14px}
+  .side{position:sticky; top:120px; display:flex; flex-direction:column; gap:20px}
+  .side h2{font-size:28px}
+  .coll img{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--radius-photo)}
+  .coll h3{font:500 26px/1.2 var(--font-heading); margin-top:14px}
+  .coll p{margin:6px 0 14px}
+  .coll .using{font-weight:500; color:var(--sage-ink)}
+  .side .muted{font-size:var(--t-small)}
+</style>
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Recetas</h1>
+      <p class="lede">Agrega a tu semana las que quieras cocinar en lote. Tu lista de mercado y el orden de preparación se ajustan solos.</p>
+    </div>
+  </div>
+  <div class="lib">
+    <section aria-labelledby="all-h">
+      <h2 id="all-h" class="sr-only">Todas las recetas</h2>
+      <div class="chips filters" id="filters" role="group" aria-label="Filtrar por componente"></div>
+      <ul class="grid" id="grid"></ul>
+    </section>
+    <aside class="side" aria-labelledby="coll-h">
+      <h2 id="coll-h">Colecciones</h2>
+      <p class="muted">Un planeador de Naella reúne recetas que combinan bien. Puedes empezar tu semana con una y luego cambiar lo que quieras.</p>
+      <div id="colls"></div>
+    </aside>
+  </div>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="ritual.js"></script>
+<script>
+(function(){
+  const {S, D, R, COMPONENTS, COLLECTIONS, ORDER, VEG, esc, plural, photo, icon, portions, batchLine, compOf, togglePick, useCollection, refreshBand} = N;
+  N.mount({page:'explorar'});
+  let cat = 'all';
+  function render(){
+    const ps = Object.fromEntries(portions().map(p => [p.slug, p]));
+    document.getElementById('filters').innerHTML = [['all', 'Todas']].concat(COMPONENTS.map(c => [c.key, c.name])).map(([k, l]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${k === cat}">${l}</button>`).join('');
+    const list = ORDER.filter(s => cat === 'all' || compOf(s) === cat);
+    document.getElementById('grid').innerHTML = list.map(s => {
+      const r = R[s], on = S.picks.includes(s), p = ps[s];
+      return `<li><a href="receta.html?r=${s}&desde=explorar">${photo(s, '', '') || '<span class="noimg"></span>'}<span class="t">${esc(r.title)}</span><span class="c">${COMPONENTS.find(c => c.key === compOf(s)).name}${VEG.has(s) ? ', sin carne' : ''}</span><span class="d">${esc(r.description)}</span></a>
+        <div class="act">${on && p ? `<span class="lote">${batchLine(p)}</span>` : ''}<button type="button" class="pick" data-pick="${s}" aria-pressed="${on}" aria-label="${on ? 'Quitar de tu semana' : 'Agregar a tu semana'}: ${esc(r.title)}">${on ? icon('check', '') + 'En tu semana' : icon('plus', '') + 'Agregar a tu semana'}</button></div></li>`;
+    }).join('');
+    document.getElementById('colls').innerHTML = COLLECTIONS.map(c => `<div class="coll"><img src="${N.IMG}${c.cover}" alt=""><h3>${esc(c.name)}</h3>
+      <p>${c.all.length} recetas en lote: ${c.slugs.length} para una semana y ${c.all.length - c.slugs.length} alternativas sin carne.</p>
+      ${S.from === c.id ? '<span class="using">Es el punto de partida de tu semana</span>' : `<button type="button" class="btn btn-quiet" data-coll="${c.id}">Empezar tu semana con estas ${c.slugs.length}</button>`}</div>`).join('');
+    refreshBand();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; render(); document.querySelector(`[data-cat="${cat}"]`).focus(); return; }
+    const pk = e.target.closest('[data-pick]'); if (pk) { const s = pk.dataset.pick; togglePick(s); render(); document.querySelector(`[data-pick="${s}"]`).focus(); return; }
+    const co = e.target.closest('[data-coll]'); if (co) { useCollection(co.dataset.coll); render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

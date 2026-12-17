@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es-CO">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día por día · Naella</title>
+<link rel="icon" href="../shared/img/naella-iso.png">
+<link rel="stylesheet" href="../shared/brand.css">
+<script src="../shared/paletas.js" data-default="plaza"></script>
+<link rel="stylesheet" href="ritual.css">
+<style>
+  /* S15: the week, one day at a time. Standard controls (tabs, chips, selects, checkboxes). */
+  .setup{display:flex; flex-wrap:wrap; gap:20px 48px; align-items:flex-start; padding:22px 0 24px; border-top:1.5px solid var(--sage-ink); border-bottom:1px solid var(--line)}
+  .setup fieldset{border:0; margin:0; padding:0; min-width:0}
+  .setup legend{font:500 var(--t-h3)/1.3 var(--font-body); padding:0; margin-bottom:12px}
+  .result{display:flex; flex-wrap:wrap; align-items:center; gap:6px 20px; margin:18px 0 34px; min-height:48px}
+  .result p{max-width:72ch}
+  .result .delta{font-weight:500}
+
+  .week-edit{display:grid; grid-template-columns:300px minmax(0,1fr); gap:48px; align-items:start}
+  .days{display:flex; flex-direction:column; position:sticky; top:120px}
+  .days [role="tab"]{display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:baseline; width:100%; text-align:left; padding:13px 16px; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; cursor:pointer; border-radius:0}
+  .days [role="tab"]:first-child{border-top:1px solid var(--line)}
+  .days [role="tab"]:hover{background:color-mix(in srgb, var(--mint) 60%, transparent)}
+  .days [role="tab"][aria-selected="true"]{background:var(--now-bg); color:var(--cream); border-radius:12px; border-bottom-color:transparent}
+  .days [role="tab"]:focus-visible{outline-offset:-3px}
+  .d-name{font:500 22px/1.2 var(--font-heading)}
+  .d-sum{grid-column:1 / -1; font-size:var(--t-small); line-height:1.35; color:var(--sage-ink)}
+  .days [aria-selected="true"] .d-sum{color:var(--mint)}
+  .days [aria-selected="true"] .changed{color:var(--cream)}
+  .d-off .d-name{color:var(--sage-ink)}
+  .days [aria-selected="true"].d-off .d-name{color:var(--cream)}
+
+  .panel-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 22px; padding-bottom:8px}
+  .panel-head h2{font-size:40px; font-weight:400}
+  .panel-head .state{font-size:var(--t-small); color:var(--sage-ink)}
+  .panel-head .actions{margin-left:auto; display:flex; gap:22px; flex-wrap:wrap}
+  .panel > p{max-width:62ch}
+
+  .copy{margin:6px 0 26px}
+  .copy summary{list-style:none; display:inline-flex; min-height:48px; padding:10px 20px; font-size:var(--t-small)}
+  .copy summary::-webkit-details-marker{display:none}
+  .copy summary svg{width:18px; height:18px; transition:transform 180ms var(--ease)}
+  .copy[open] summary svg{transform:rotate(90deg)}
+  .copy-body{display:flex; flex-wrap:wrap; align-items:center; gap:14px 26px; margin-top:14px; padding:18px 20px; border-radius:14px; background:var(--later-bg)}
+  .copy-body fieldset{border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 22px}
+  .copy-body legend{font-weight:500; margin-bottom:10px; padding:0}
+  .copy-body label{display:inline-flex; align-items:center; gap:10px; min-height:44px; cursor:pointer}
+  .copy-body .btn{min-height:48px; padding:10px 20px; font-size:var(--t-small)}
+  .copy-msg{min-height:0}
+  .copy-msg:not(:empty){margin:-12px 0 22px; font-weight:500; color:var(--sage-ink)}
+
+  .meals{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:32px}
+  .meal-edit{border:0; margin:0; padding:0; min-width:0; display:flex; flex-direction:column; gap:12px}
+  .meal-edit legend{display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:10px; padding:0 0 10px; border-bottom:1.5px solid var(--sage-ink); margin-bottom:6px}
+  .meal-edit legend span:first-child{font:500 24px/1.2 var(--font-heading)}
+  .meal-edit .state{font-size:var(--t-small); color:var(--sage-ink)}
+  .part{display:flex; flex-direction:column; gap:6px}
+  .part label{font-size:var(--t-small); font-weight:500}
+  .meal-edit.is-empty .empty{padding:12px 14px; border-radius:12px; background:var(--later-bg); font-size:var(--t-small)}
+  .meal-edit .row-actions{display:flex; flex-wrap:wrap; gap:4px 20px}
+  .note{margin-top:30px; color:var(--sage-ink); max-width:70ch}
+</style>
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Tu semana, día por día</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div id="go"></div>
+  </div>
+
+  <div class="setup">
+    <fieldset>
+      <legend>Días que planeas</legend>
+      <div class="chips" id="day-chips"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Comidas que planeas</legend>
+      <div class="chips" id="meal-chips"></div>
+    </fieldset>
+  </div>
+  <div class="result" id="result" role="status" aria-live="polite"></div>
+
+  <div class="week-edit">
+    <div class="days" role="tablist" aria-orientation="vertical" aria-label="Días de tu semana" id="days"></div>
+    <section class="panel" role="tabpanel" id="panel"></section>
+  </div>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="ritual.js"></script>
+<script>
+(function(){
+  const {S, R, O, DAYS, MEALS, PARTS, esc, plural, listJoin, icon, save, refreshBand, plan, dayPlan, isEdited, dayEdited, anyEdited,
+    setPart, clearMeal, resetMeal, resetDay, resetWeek, copyDay, toggleDay, toggleMeal, choicesFor, entryName, daySlug,
+    mealsCount, shopTotal, miseTotal} = N;
+  N.mount({page:'semana', focus:'planear'});
+  if (N.isEmpty()) { N.showEmpty('planear'); return; }
+
+  const low = i => DAYS[i].toLowerCase();
+  const firstOn = () => S.days.findIndex(Boolean);
+  const fromHash = () => { const k = DAYS.findIndex((d, i) => location.hash === '#dia-' + daySlug(i)); return k; };
+  let sel = fromHash() >= 0 ? fromHash() : firstOn();
+  let note = '';                     /* what the last change did to the list and the prep */
+
+  const counts = () => ({ shop: shopTotal(), mise: miseTotal(), plates: mealsCount(), q: Object.fromEntries(N.marketItems().map(x => [x.id, x.total])) });
+  function change(fn, focusSel){
+    const before = counts();
+    fn();
+    N.visit('semana.html#dia-' + daySlug(sel), `Estabas eligiendo qué va el ${low(sel)}.`);
+    const after = counts(), bits = [];
+    const moved = Object.keys(after.q).filter(k => k in before.q && before.q[k] !== after.q[k]).length;
+    const qty = moved ? `${plural(moved, 'cosa cambia', 'cosas cambian')} de cantidad` : '';
+    if (after.shop !== before.shop) bits.push(`La lista de mercado pasa de ${before.shop} a ${after.shop} cosas${qty ? ' y ' + qty : ''}.`);
+    else if (qty) bits.push(`En la lista de mercado, ${qty}.`);
+    if (after.mise !== before.mise) bits.push(`La preparación pasa de ${before.mise} a ${after.mise}.`);
+    if (after.plates !== before.plates) bits.push(`Los platos de la semana pasan de ${before.plates} a ${after.plates}.`);
+    note = bits.length ? bits.join(' ') : 'Este cambio no mueve la lista de mercado ni la preparación.';
+    render();
+    if (focusSel) { const el = document.querySelector(focusSel); if (el) el.focus(); }
+  }
+
+  /* a day in one line: what each meal leads with */
+  function summary(i){
+    if (!S.days[i]) return 'No lo planeas';
+    const meals = dayPlan(i);
+    const lead = meals.map(m => m.entries[0] ? entryName(m.entries.find(e => e.category === 'proteina') || m.entries[0]) : null);
+    const filled = lead.filter(Boolean);
+    const empty = meals.filter((m, k) => !lead[k]).map(m => m.label.toLowerCase());
+    const first = filled.map((t, k) => k ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+    return (filled.length ? listJoin(first) : 'Sin comidas') + (empty.length && filled.length ? `. Sin ${listJoin(empty)}` : '');
+  }
+
+  function renderHead(){
+    const n = S.days.filter(Boolean).length;
+    document.getElementById('lede').textContent = `Naella te sugiere esta semana con tus ${plural(S.picks.length, 'receta', 'recetas')}; cámbiala como quieras. Para cada día y cada comida eliges qué va, y la lista de mercado y la preparación se recalculan solas.`;
+    document.getElementById('go').innerHTML = S.confirmed
+      ? `<a class="btn btn-primary btn-big" href="mercado.html">Ir a la lista de mercado</a>`
+      : `<button type="button" class="btn btn-primary btn-big" id="do-confirm">Confirmar y ver la lista de mercado</button>`;
+    document.getElementById('day-chips').innerHTML = DAYS.map((d, i) => `<button type="button" class="chip" aria-pressed="${!!S.days[i]}" data-day="${i}" ${S.days[i] && n === 1 ? 'disabled' : ''}>${d}</button>`).join('');
+    const m = S.meals.filter(Boolean).length;
+    document.getElementById('meal-chips').innerHTML = MEALS.map((l, k) => `<button type="button" class="chip" aria-pressed="${!!S.meals[k]}" data-meal="${k}" ${S.meals[k] && m === 1 ? 'disabled' : ''}>${l}</button>`).join('');
+    const edited = DAYS.reduce((a, d, i) => a + (S.days[i] ? MEALS.filter((l, k) => S.meals[k] && isEdited(i, l)).length : 0), 0);
+    document.getElementById('result').innerHTML = `<p>${note ? `<strong class="delta">Listo.</strong> ${esc(note)}` : `${plural(mealsCount(), 'plato', 'platos')} en ${plural(n, 'día', 'días')}: ${shopTotal()} cosas en la lista de mercado y ${plural(miseTotal(), 'preparación', 'preparaciones')} para el domingo.`}${edited ? ` Cambiaste ${plural(edited, 'comida', 'comidas')}.` : ' Así lo sugiere Naella.'}</p>
+      ${edited ? `<button type="button" class="btn-link" data-reset-week>Volver a lo que sugiere Naella</button>` : ''}`;
+  }
+
+  function renderTabs(){
+    document.getElementById('days').innerHTML = DAYS.map((d, i) => `<button type="button" role="tab" id="tab-${i}" class="${S.days[i] ? '' : 'd-off'}" aria-selected="${i === sel}" aria-controls="panel" tabindex="${i === sel ? 0 : -1}">
+      <span class="d-name">${d}</span>${S.days[i] && dayEdited(i) ? '<span class="changed">Cambiado</span>' : '<span></span>'}
+      <span class="d-sum">${esc(summary(i))}</span></button>`).join('');
+  }
+
+  function select(i, meal, part, entries){
+    const cur = entries.find(e => e.category === part.cat);
+    const val = cur ? (cur.recipeSlug ? 'r:' + cur.recipeSlug : 'o:' + cur.optionId) : '';
+    const ch = choicesFor(part.cat);
+    const opt = (v, t) => `<option value="${v}" ${v === val ? 'selected' : ''}>${esc(t)}</option>`;
+    const id = `s-${i}-${MEALS.indexOf(meal.label)}-${part.cat}`;
+    return `<div class="part"><label for="${id}">${part.name}</label>
+      <select id="${id}" data-i="${i}" data-l="${meal.label}" data-cat="${part.cat}">
+        ${opt('', 'Nada')}
+        ${ch.mine.length ? `<optgroup label="De tus recetas, cocinadas el domingo">${ch.mine.map(s => opt('r:' + s, R[s].title)).join('')}</optgroup>` : ''}
+        ${ch.plain.length ? `<optgroup label="Al momento, sin receta">${ch.plain.map(o => opt('o:' + o.id, o.name)).join('')}</optgroup>` : ''}
+        ${ch.more.length ? `<optgroup label="Otra receta: se suma a tus recetas">${ch.more.map(s => opt('add:' + s, R[s].title)).join('')}</optgroup>` : ''}
+      </select></div>`;
+  }
+
+  function renderPanel(){
+    const panel = document.getElementById('panel'), i = sel;
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    if (!S.days[i]) {
+      panel.innerHTML = `<div class="panel-head"><h2>${DAYS[i]}</h2><span class="state">No lo planeas</span></div>
+        <p>El ${low(i)} no está en tu semana: no suma platos, mercado ni preparación. Si lo planeas, Naella te sugiere sus comidas con tus recetas y las cambias como quieras.</p>
+        <p style="margin-top:22px"><button type="button" class="btn btn-primary" data-day-on="${i}">Planear el ${low(i)}</button></p>`;
+      return;
+    }
+    const meals = dayPlan(i), edited = dayEdited(i);
+    const others = DAYS.map((d, k) => k).filter(k => k !== i);
+    panel.innerHTML = `<div class="panel-head"><h2>${DAYS[i]}</h2>${edited ? '<span class="changed">Lo cambiaste</span>' : '<span class="state">Así lo sugiere Naella</span>'}
+        <div class="actions">${edited ? `<button type="button" class="btn-link" data-reset-day="${i}">Volver a la sugerencia para el ${low(i)}</button>` : ''}
+        <button type="button" class="btn-link" data-day-off="${i}" ${S.days.filter(Boolean).length === 1 ? 'disabled' : ''}>No planear el ${low(i)}</button></div></div>
+      <details class="copy" id="copy"><summary class="btn btn-quiet">${icon('next', '')}Copiar el ${low(i)} a otros días</summary>
+        <div class="copy-body">
+          <fieldset><legend>Copiar sus ${plural(meals.length, 'comida', 'comidas')} a</legend>
+            ${others.map(k => `<label><input type="checkbox" value="${k}" data-copy-to> ${DAYS[k]}</label>`).join('')}
+          </fieldset>
+          <button type="button" class="btn btn-primary" data-copy="${i}">Copiar</button>
+        </div>
+      </details>
+      <p class="copy-msg" id="copy-msg" role="status"></p>
+      <div class="meals">${meals.map(m => {
+        const empty = !m.entries.length;
+        return `<fieldset class="meal-edit${empty ? ' is-empty' : ''}"><legend><span>${m.label}</span>${m.edited ? '<span class="changed">Cambiada</span>' : '<span class="state">Sugerida</span>'}</legend>
+          ${empty ? `<p class="empty">Vacía: no suma al mercado ni a la preparación. Elige abajo qué va.</p>` : ''}
+          ${PARTS.map(p => select(i, m, p, m.entries)).join('')}
+          <div class="row-actions">
+            ${empty ? '' : `<button type="button" class="btn-link" data-clear="${i}|${m.label}">Vaciar la ${m.label.toLowerCase()}</button>`}
+            ${m.edited ? `<button type="button" class="btn-link" data-reset-meal="${i}|${m.label}">Volver a la sugerencia</button>` : ''}
+          </div>
+        </fieldset>`;
+      }).join('')}</div>
+      <p class="note">Las salsas, el aderezo, el postre y la bebida acompañan toda la semana, así que no van por comida. Se eligen en <a href="plan.html#c-salsas">las recetas de tu semana</a>.</p>`;
+  }
+
+  function render(){ renderHead(); renderTabs(); renderPanel(); refreshBand(); }
+
+  function pick(i, focusTab){
+    sel = i; note = '';
+    history.replaceState(null, '', location.pathname + location.search + '#dia-' + daySlug(i));
+    render();
+    if (focusTab) document.getElementById('tab-' + i).focus();
+  }
+
+  document.getElementById('days').addEventListener('click', e => { const t = e.target.closest('[role="tab"]'); if (t) pick(+t.id.split('-')[1], true); });
+  document.getElementById('days').addEventListener('keydown', e => {
+    const map = { ArrowDown: 1, ArrowUp: -1 };
+    if (!(e.key in map) && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    pick(e.key === 'Home' ? 0 : e.key === 'End' ? DAYS.length - 1 : (sel + map[e.key] + DAYS.length) % DAYS.length, true);
+  });
+
+  document.getElementById('panel').addEventListener('change', e => {
+    const s = e.target.closest('select'); if (!s) return;
+    const id = s.id;
+    change(() => setPart(+s.dataset.i, s.dataset.l, s.dataset.cat, s.value), '#' + id);
+  });
+
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const d = t.closest('[data-day]');
+    if (d) { const i = +d.dataset.day; change(() => { if (toggleDay(i)) { if (!S.days[sel]) sel = S.days[i] ? i : firstOn(); } }, `[data-day="${i}"]`); return; }
+    const m = t.closest('[data-meal]');
+    if (m) { const k = +m.dataset.meal; change(() => toggleMeal(k), `[data-meal="${k}"]`); return; }
+    const on = t.closest('[data-day-on]');
+    if (on) { const i = +on.dataset.dayOn; change(() => toggleDay(i), `#tab-${i}`); return; }
+    const off = t.closest('[data-day-off]');
+    if (off) { const i = +off.dataset.dayOff; change(() => toggleDay(i), `#tab-${i}`); return; }
+    const cl = t.closest('[data-clear]');
+    if (cl) { const [i, l] = cl.dataset.clear.split('|'); change(() => clearMeal(+i, l), `#s-${i}-${MEALS.indexOf(l)}-proteina`); return; }
+    const rm = t.closest('[data-reset-meal]');
+    if (rm) { const [i, l] = rm.dataset.resetMeal.split('|'); change(() => resetMeal(+i, l), `#s-${i}-${MEALS.indexOf(l)}-proteina`); return; }
+    const rd = t.closest('[data-reset-day]');
+    if (rd) { const i = +rd.dataset.resetDay; change(() => resetDay(i), `#tab-${i}`); return; }
+    if (t.closest('[data-reset-week]')) { change(() => resetWeek(), '#tab-' + sel); return; }
+    const cp = t.closest('[data-copy]');
+    if (cp) {
+      const from = +cp.dataset.copy;
+      const to = [...document.querySelectorAll('[data-copy-to]:checked')].map(x => +x.value);
+      const msg = document.getElementById('copy-msg');
+      if (!to.length) { msg.textContent = 'Marca al menos un día para copiar.'; return; }
+      change(() => copyDay(from, to));
+      document.getElementById('copy-msg').textContent = `Copiaste el ${low(from)} ${listJoin(to.map(k => 'al ' + low(k)))}.`;
+      document.querySelector('#copy summary').focus();
+      return;
+    }
+    if (t.closest('#do-confirm')) { S.confirmed = true; N.visit('mercado.html', 'Confirmaste tu semana. Sigue la lista de mercado.'); save(); location.href = 'mercado.html'; }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
